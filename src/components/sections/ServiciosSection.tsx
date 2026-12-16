@@ -1,71 +1,176 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { services, webProjects } from "@/content/home";
 import Reveal, { EASE_OUT } from "@/components/ui/Reveal";
 import LazyVideo from "@/components/ui/LazyVideo";
+import useMediaQuery from "@/components/ui/useMediaQuery";
+import CasosCarousel from "./CasosCarousel";
 
-function ProjectCard({ project, index }: { project: (typeof webProjects)[number]; index: number }) {
-    const [hover, setHover] = useState(false);
-    return (
-        <motion.a
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)}
-            onPointerLeave={() => setHover(false)}
-            onFocus={() => setHover(true)}
-            onBlur={() => setHover(false)}
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-            transition={{ duration: 0.8, delay: (index % 3) * 0.1, ease: EASE_OUT }}
-            className="group block bg-azul-primary"
-        >
-            <div className="relative aspect-[16/10] overflow-hidden">
-                <LazyVideo
-                    src={project.media}
-                    mode="hover"
-                    playing={hover}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <span className="absolute left-4 top-4 bg-bg-dark/80 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white/80 backdrop-blur-sm">
-                    {project.category}
+type Service = (typeof services)[number];
+const n = services.length;
+
+function ServiceMedia({ service }: { service: Service }) {
+    if (service.video) {
+        return (
+            <div className="relative aspect-video overflow-hidden bg-azul-primary">
+                <LazyVideo src={service.video} className="absolute inset-0 h-full w-full object-cover" />
+                <span className="absolute bottom-3 left-3 bg-bg-dark/80 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white/80">
+                    Reel · {service.title}
                 </span>
             </div>
-            <div className="p-6">
-                <div className="flex items-start justify-between gap-4">
-                    <h4 className="text-xl font-bold transition-colors group-hover:text-amarillo">{project.title}</h4>
-                    <ArrowUpRight aria-hidden="true" size={22} className="shrink-0 text-white/40 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-amarillo" />
+        );
+    }
+    return (
+        <a href="#casos" className="group block">
+            <span className="grid grid-cols-2 gap-1.5">
+                {webProjects.slice(0, 4).map((p) => (
+                    <span key={p.title} className="relative aspect-[4/3] overflow-hidden bg-azul-primary">
+                        <Image src={`${p.media}.webp`} alt="" fill sizes="240px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                    </span>
+                ))}
+            </span>
+            <span className="mt-3 inline-flex items-center gap-2 font-heading text-sm font-bold uppercase tracking-widest text-amarillo">
+                Ver casos de éxito <ArrowUpRight size={18} aria-hidden="true" className="rotate-90" />
+            </span>
+        </a>
+    );
+}
+
+function ServiceItems({ service, compact = false }: { service: Service; compact?: boolean }) {
+    return (
+        <ul className={compact ? "divide-y divide-white/15 border-y border-white/15" : "grid grid-cols-1 gap-px bg-white/15 sm:grid-cols-2"}>
+            {service.items.map((item, i) => (
+                <motion.li
+                    key={item.name}
+                    initial={{ opacity: 0, x: compact ? 20 : 0, y: compact ? 0 : 16 }}
+                    animate={{ opacity: 1, x: 0, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.15 + i * 0.07, ease: EASE_OUT }}
+                    className={compact ? "py-3.5" : "bg-azul-electric p-5"}
+                >
+                    <h4 className="text-base md:text-lg font-bold">{item.name}</h4>
+                    <p className="mt-1 text-sm leading-relaxed text-white/75">{item.description}</p>
+                </motion.li>
+            ))}
+        </ul>
+    );
+}
+
+// Barrita de avance de cada pestaña: se llena mientras se recorre ese servicio.
+function TabFill({ progress, index }: { progress: MotionValue<number>; index: number }) {
+    const scaleY = useTransform(progress, (v) => Math.min(1, Math.max(0, v * n - index)));
+    return (
+        <span aria-hidden="true" className="absolute bottom-3 left-0 top-3 w-1 bg-white/15">
+            <motion.span className="block h-full w-full origin-top bg-amarillo shadow-[0_0_14px_rgba(255,237,0,0.8)]" style={{ scaleY }} />
+        </span>
+    );
+}
+
+// Escritorio: la sección queda fija y el servicio cambia solo con el scroll.
+function ServiciosDesktop() {
+    const trackRef = useRef<HTMLDivElement>(null);
+    const [active, setActive] = useState(0);
+    const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
+    useMotionValueEvent(scrollYProgress, "change", (v) => setActive(Math.min(n - 1, Math.max(0, Math.floor(v * n)))));
+
+    const goTo = (i: number) => {
+        const track = trackRef.current;
+        if (!track) return;
+        const top = track.getBoundingClientRect().top + window.scrollY;
+        const distance = track.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: top + distance * ((i + 0.35) / n), behavior: "smooth" });
+    };
+
+    const service = services[active];
+
+    return (
+        <div ref={trackRef} className="relative bg-azul-electric" style={{ height: `${n * 75 + 100}vh` }}>
+            <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-16">
+                <div className="wrapper grid w-full grid-cols-12 gap-14">
+                    <nav aria-label="Servicios" className="col-span-4 self-center">
+                        <ol>
+                            {services.map((s, i) => (
+                                <li key={s.id}>
+                                    <button
+                                        type="button"
+                                        onClick={() => goTo(i)}
+                                        aria-current={i === active ? "true" : undefined}
+                                        className={`relative w-full border-b border-white/15 py-4 pl-7 text-left font-heading font-bold uppercase transition-colors duration-300 ${
+                                            i === active ? "text-white" : "text-white/50 hover:text-white/80"
+                                        }`}
+                                    >
+                                        <TabFill progress={scrollYProgress} index={i} />
+                                        <span className="mr-3 text-xs opacity-60">{s.id}</span>
+                                        <span className="text-xl xl:text-2xl">{s.title}</span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ol>
+                        <p className="mt-6 text-xs uppercase tracking-[0.2em] text-white/45">Sigue bajando para ver cada servicio</p>
+                    </nav>
+
+                    <div className="col-span-8 self-center" aria-live="polite">
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.div
+                                key={service.id}
+                                initial={{ opacity: 0, y: 40, filter: "blur(6px)" }}
+                                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                exit={{ opacity: 0, y: -30, filter: "blur(6px)" }}
+                                transition={{ duration: 0.5, ease: EASE_OUT }}
+                            >
+                                <p className="font-heading text-sm font-bold text-amarillo">{service.id} / 06</p>
+                                <h3 className="mt-2 text-[clamp(2.2rem,3.8vw,4rem)] font-extrabold uppercase leading-[0.95]">{service.title}</h3>
+                                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/85">{service.description}</p>
+                                <div className="mt-8 grid grid-cols-12 gap-8">
+                                    <div className="col-span-7">
+                                        <ServiceMedia service={service} />
+                                    </div>
+                                    <div className="col-span-5">
+                                        <ServiceItems service={service} compact />
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </AnimatePresence>
+                    </div>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-white/65">{project.longDesc}</p>
-                <span className="sr-only"> (abre en una pestaña nueva)</span>
             </div>
-        </motion.a>
+        </div>
+    );
+}
+
+// Celular: los servicios uno debajo del otro, cada uno entra al llegar.
+function ServiciosMobile() {
+    return (
+        <div className="bg-azul-electric section-spacing">
+            <div className="wrapper space-y-16">
+                {services.map((s) => (
+                    <Reveal key={s.id}>
+                        <article>
+                            <p className="font-heading text-sm font-bold text-amarillo">{s.id} / 06</p>
+                            <h3 className="mt-2 text-3xl font-extrabold uppercase">{s.title}</h3>
+                            <p className="mt-3 text-white/85 leading-relaxed">{s.description}</p>
+                            <div className="mt-6">
+                                <ServiceMedia service={s} />
+                            </div>
+                            <div className="mt-6">
+                                <ServiceItems service={s} />
+                            </div>
+                        </article>
+                    </Reveal>
+                ))}
+            </div>
+        </div>
     );
 }
 
 export default function ServiciosSection() {
-    const [active, setActive] = useState(0);
-    const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-    const service = services[active];
-
-    // Navegación con flechas entre pestañas (patrón ARIA tabs)
-    const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-        const delta = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-        if (!delta) return;
-        e.preventDefault();
-        const next = (active + delta + services.length) % services.length;
-        setActive(next);
-        tabRefs.current[next]?.focus();
-    };
+    const isDesktop = useMediaQuery("(min-width: 1024px)");
 
     return (
         <section id="servicios" className="relative">
-            {/* Intro en blanco */}
             <div className="bg-white py-20 md:py-28">
                 <div className="wrapper">
                     <Reveal>
@@ -77,121 +182,9 @@ export default function ServiciosSection() {
                 </div>
             </div>
 
-            {/* Servicios en pestañas */}
-            <div className="bg-azul-electric section-spacing">
-                <div className="wrapper grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
-                    <div
-                        role="tablist"
-                        aria-label="Servicios"
-                        aria-orientation="vertical"
-                        className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:sticky lg:top-28 lg:col-span-4 lg:mx-0 lg:flex-col lg:gap-0 lg:self-start lg:overflow-visible lg:px-0"
-                    >
-                        {services.map((s, i) => {
-                            const selected = i === active;
-                            return (
-                                <button
-                                    key={s.id}
-                                    ref={(el) => { tabRefs.current[i] = el; }}
-                                    role="tab"
-                                    id={`tab-${s.id}`}
-                                    aria-selected={selected}
-                                    aria-controls={`panel-servicio`}
-                                    tabIndex={selected ? 0 : -1}
-                                    onClick={() => setActive(i)}
-                                    onKeyDown={onTabKey}
-                                    className={`relative shrink-0 text-left font-heading font-bold uppercase transition-colors lg:border-b lg:border-white/15 lg:py-5 lg:pl-8 ${
-                                        selected
-                                            ? "bg-white px-4 py-2.5 text-azul-electric lg:bg-transparent lg:text-white"
-                                            : "bg-white/10 px-4 py-2.5 text-white/70 hover:text-white lg:bg-transparent lg:text-white/55"
-                                    }`}
-                                >
-                                    {selected && (
-                                        <motion.span
-                                            layoutId="tab-light"
-                                            aria-hidden="true"
-                                            className="absolute bottom-3 left-0 top-3 hidden w-1 bg-amarillo shadow-[0_0_14px_rgba(255,237,0,0.8)] lg:block"
-                                            transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                                        />
-                                    )}
-                                    <span className="mr-3 text-xs opacity-60">{s.id}</span>
-                                    <span className="text-sm lg:text-2xl">{s.title}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
+            {isDesktop ? <ServiciosDesktop /> : <ServiciosMobile />}
 
-                    <div id="panel-servicio" role="tabpanel" aria-labelledby={`tab-${service.id}`} className="lg:col-span-8">
-                        <AnimatePresence mode="wait" initial={false}>
-                            <motion.div
-                                key={service.id}
-                                initial={{ opacity: 0, y: 24 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -16 }}
-                                transition={{ duration: 0.45, ease: EASE_OUT }}
-                            >
-                                <p className="font-heading text-sm font-bold text-amarillo">{service.id} / 06</p>
-                                <h3 className="mt-3 text-4xl md:text-6xl font-extrabold uppercase">{service.title}</h3>
-                                <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/85">{service.description}</p>
-
-                                {service.video ? (
-                                    <div className="relative mt-10 aspect-video overflow-hidden bg-azul-primary">
-                                        <LazyVideo src={service.video} className="absolute inset-0 h-full w-full object-cover" />
-                                        <span className="absolute bottom-4 left-4 bg-bg-dark/80 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white/80">
-                                            Reel · {service.title}
-                                        </span>
-                                    </div>
-                                ) : (
-                                    <a href="#casos" className="group mt-10 grid grid-cols-3 gap-2">
-                                        {webProjects.slice(0, 3).map((p) => (
-                                            <span key={p.title} className="relative aspect-[4/3] overflow-hidden bg-azul-primary">
-                                                <Image src={`${p.media}.webp`} alt="" fill sizes="(max-width: 1024px) 33vw, 260px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                                            </span>
-                                        ))}
-                                        <span className="col-span-3 mt-3 inline-flex items-center gap-2 font-heading text-sm font-bold uppercase tracking-widest text-amarillo">
-                                            Ver casos de éxito <ArrowUpRight size={18} aria-hidden="true" className="rotate-90" />
-                                        </span>
-                                    </a>
-                                )}
-
-                                <ul className="mt-10 grid grid-cols-1 gap-px bg-white/15 sm:grid-cols-2">
-                                    {service.items.map((item, i) => (
-                                        <motion.li
-                                            key={item.name}
-                                            initial={{ opacity: 0, y: 16 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ duration: 0.5, delay: 0.15 + i * 0.06, ease: EASE_OUT }}
-                                            className="bg-azul-electric p-6"
-                                        >
-                                            <h4 className="text-lg font-bold">{item.name}</h4>
-                                            <p className="mt-2 text-sm leading-relaxed text-white/75">{item.description}</p>
-                                        </motion.li>
-                                    ))}
-                                </ul>
-                            </motion.div>
-                        </AnimatePresence>
-                    </div>
-                </div>
-            </div>
-
-            {/* Casos de éxito (Desarrollo & Posicionamiento Web) */}
-            <div id="casos" className="scroll-mt-20 bg-bg-dark section-spacing">
-                <div className="wrapper">
-                    <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                        <div>
-                            <p className="font-heading text-sm font-bold text-amarillo">06 · Desarrollo & Posicionamiento Web</p>
-                            <h3 className="mt-3 text-4xl md:text-6xl font-extrabold uppercase">Casos de éxito</h3>
-                        </div>
-                        <p className="max-w-md text-white/65">
-                            Diseñamos experiencias digitales que posicionan tu marca y convierten visitantes en clientes.
-                        </p>
-                    </Reveal>
-                    <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {webProjects.map((p, i) => (
-                            <ProjectCard key={p.title} project={p} index={i} />
-                        ))}
-                    </div>
-                </div>
-            </div>
+            <CasosCarousel />
         </section>
     );
 }

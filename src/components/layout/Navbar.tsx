@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { Facebook, Instagram, Linkedin, ArrowUpRight } from "lucide-react";
-import { navLinks, socials } from "@/content/site";
+import { usePathname } from "next/navigation";
+import { Facebook, Instagram, Linkedin, Mail, Phone } from "lucide-react";
+import { contact, navLinks, socials } from "@/content/site";
 import { useIntroDone } from "@/components/ui/IntroLoader";
 
 const socialIcons = { LinkedIn: Linkedin, Facebook, Instagram };
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function Navbar() {
     const [isScrolled, setIsScrolled] = useState(false);
@@ -44,9 +45,7 @@ export default function Navbar() {
             <header
                 id="main-navbar"
                 className={`fixed top-0 left-0 right-0 z-50 border-b safe-top transition-[background-color,border-color,padding] duration-300 ${
-                    solid
-                        ? "bg-bg-dark/85 backdrop-blur-md border-white/10 py-3"
-                        : "bg-transparent border-transparent py-5"
+                    solid ? "bg-bg-dark/85 backdrop-blur-md border-white/10 py-3" : "bg-transparent border-transparent py-5"
                 }`}
             >
                 <div className="wrapper flex items-center justify-between relative safe-x">
@@ -71,6 +70,7 @@ export default function Navbar() {
 
                     <Link
                         href="/#contacto"
+                        onClick={() => setIsOpen(false)}
                         className="hidden lg:inline-flex font-heading text-xs font-bold uppercase tracking-widest border border-white/20 px-6 py-3 transition-colors hover:bg-amarillo hover:border-amarillo hover:text-black"
                     >
                         Hablemos
@@ -89,66 +89,87 @@ export default function Navbar() {
                 {isOpen && (
                     <motion.div
                         id="menu-principal"
-                        initial={{ clipPath: "inset(0 0 100% 0)" }}
-                        animate={{ clipPath: "inset(0 0 0% 0)" }}
-                        exit={{ clipPath: "inset(0 0 100% 0)" }}
-                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                        className="fixed inset-0 z-40 bg-azul-primary flex items-center justify-center p-6 pt-24 lg:p-20 overflow-y-auto"
+                        initial={{ clipPath: "circle(0% at 40px 40px)" }}
+                        animate={{ clipPath: "circle(150% at 40px 40px)" }}
+                        exit={{ clipPath: "circle(0% at 40px 40px)" }}
+                        transition={{ duration: 0.7, ease: EASE }}
+                        className="fixed inset-0 z-40 overflow-y-auto bg-azul-primary"
                     >
-                        <div className="w-full h-full max-w-screen-2xl grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
-                            <div className="hidden lg:flex lg:col-span-5 flex-col justify-between h-full border-r border-white/10 pr-12">
-                                <div className="space-y-6 pt-20">
-                                    <p className="text-white/50 text-sm font-bold uppercase tracking-widest">Síguenos</p>
-                                    <div className="flex gap-4">
+                        {/* Resplandor de fondo (fijo, no agrega scroll) */}
+                        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
+                            <div className="absolute -bottom-40 -right-40 h-[520px] w-[520px] rounded-full bg-azul-electric/50 blur-[140px]" />
+                            <div className="absolute left-1/3 top-1/4 h-[260px] w-[260px] rounded-full bg-amarillo/10 blur-[120px]" />
+                        </div>
+
+                        <div className="wrapper relative grid min-h-full grid-cols-1 gap-12 pb-12 pt-28 lg:grid-cols-12 lg:gap-16 lg:pt-32">
+                            <nav aria-label="Principal" className="lg:col-span-8">
+                                <ol className="grid grid-cols-1 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-5 sm:gap-x-10">
+                                    {navLinks.map((link, i) => (
+                                        <li key={link.href} className="overflow-hidden border-b border-white/10">
+                                            <motion.a
+                                                href={link.href}
+                                                onClick={() => setIsOpen(false)}
+                                                initial={{ y: "100%" }}
+                                                animate={{ y: "0%" }}
+                                                transition={{ delay: 0.2 + i * 0.04, duration: 0.6, ease: EASE }}
+                                                className="group flex items-baseline gap-4 py-3 lg:py-[clamp(0.6rem,1.6vh,1.1rem)]"
+                                            >
+                                                <span className="font-heading text-xs font-bold tabular-nums text-amarillo/70">{String(i + 1).padStart(2, "0")}</span>
+                                                <span className="font-heading text-[clamp(1.6rem,4.2vh,2.6rem)] font-extrabold uppercase leading-none tracking-tight text-white transition-[color,transform] duration-300 group-hover:translate-x-2 group-hover:text-amarillo">
+                                                    {link.label}
+                                                </span>
+                                            </motion.a>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </nav>
+
+                            <motion.aside
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.45, duration: 0.6, ease: EASE }}
+                                className="flex flex-col gap-10 lg:col-span-4 lg:border-l lg:border-white/10 lg:pl-12"
+                            >
+                                <div>
+                                    <div className="h-1 w-12 bg-amarillo" />
+                                    <p className="mt-6 text-2xl font-light leading-snug text-white">
+                                        &ldquo;Iluminamos el camino hacia la <span className="font-bold text-amarillo">excelencia empresarial</span> con estrategias que transforman.&rdquo;
+                                    </p>
+                                </div>
+
+                                <ul className="space-y-3 text-sm">
+                                    <li>
+                                        <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-3 text-white/80 hover:text-amarillo">
+                                            <Mail size={16} aria-hidden="true" /> {contact.email}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href={contact.phoneHref} className="inline-flex items-center gap-3 text-white/80 hover:text-amarillo">
+                                            <Phone size={16} aria-hidden="true" /> {contact.phone}
+                                        </a>
+                                    </li>
+                                </ul>
+
+                                <div>
+                                    <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-white/50">Síguenos</p>
+                                    <div className="mt-4 flex gap-3">
                                         {socials.map((s) => {
                                             const Icon = socialIcons[s.name];
                                             return (
                                                 <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}
-                                                    className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white transition-colors duration-300 hover:bg-amarillo hover:text-azul-primary hover:border-amarillo">
-                                                    <Icon size={20} aria-hidden="true" />
+                                                    className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors duration-300 hover:border-amarillo hover:bg-amarillo hover:text-azul-primary">
+                                                    <Icon size={18} aria-hidden="true" />
                                                 </a>
                                             );
                                         })}
                                     </div>
                                 </div>
-                                <div className="pb-10">
-                                    <div className="w-12 h-1 bg-amarillo mb-6" />
-                                    <p className="text-3xl font-light text-white leading-tight">
-                                        &ldquo;Iluminamos el camino hacia la <span className="font-bold text-amarillo">excelencia empresarial</span> con estrategias que transforman.&rdquo;
-                                    </p>
-                                    <p className="text-white/40 text-sm mt-4">© 2026 Luciérnaga Comunicaciones.</p>
-                                </div>
-                            </div>
 
-                            <nav className="lg:col-span-7 flex flex-col justify-center" aria-label="Principal">
-                                {navLinks.map((link, i) => (
-                                    <motion.a
-                                        key={link.href}
-                                        href={link.href}
-                                        onClick={() => setIsOpen(false)}
-                                        initial={{ y: 30, opacity: 0 }}
-                                        animate={{ y: 0, opacity: 1 }}
-                                        transition={{ delay: 0.15 + i * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-                                        className="group flex items-center justify-between border-b border-white/10 py-3 lg:py-3.5 transition-colors hover:border-amarillo"
-                                    >
-                                        <span className="font-heading text-3xl lg:text-5xl font-bold uppercase tracking-tight text-white transition-colors group-hover:text-amarillo">
-                                            {link.label}
-                                        </span>
-                                        <ArrowUpRight aria-hidden="true" className="text-white/20 transition-transform duration-300 group-hover:translate-x-2 group-hover:-translate-y-2 group-hover:text-amarillo" size={30} />
-                                    </motion.a>
-                                ))}
-                                <div className="lg:hidden mt-10 flex gap-4 justify-center">
-                                    {socials.map((s) => {
-                                        const Icon = socialIcons[s.name];
-                                        return (
-                                            <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}
-                                                className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white">
-                                                <Icon size={18} aria-hidden="true" />
-                                            </a>
-                                        );
-                                    })}
-                                </div>
-                            </nav>
+                                <Link href="/#contacto" onClick={() => setIsOpen(false)} className="btn-primary self-start">
+                                    Hablemos
+                                </Link>
+                                <p className="text-xs text-white/40">© 2026 Luciérnaga Comunicaciones.</p>
+                            </motion.aside>
                         </div>
                     </motion.div>
                 )}

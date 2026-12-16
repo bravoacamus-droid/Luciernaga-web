@@ -2,9 +2,36 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { animate, motion, useInView, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { clientLogos, projectImages } from "@/content/home";
-import Reveal, { EASE_OUT } from "@/components/ui/Reveal";
+import Reveal from "@/components/ui/Reveal";
+import useMediaQuery from "@/components/ui/useMediaQuery";
+
+function CountUp({ to, prefix = "" }: { to: number; prefix?: string }) {
+    const ref = useRef<HTMLSpanElement>(null);
+    const inView = useInView(ref, { once: true, margin: "0px 0px -15% 0px" });
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el || !inView) return;
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            el.textContent = `${prefix}${to}`;
+            return;
+        }
+        const controls = animate(0, to, {
+            duration: 2,
+            ease: [0.16, 1, 0.3, 1],
+            onUpdate: (v) => (el.textContent = `${prefix}${Math.round(v)}`),
+        });
+        return () => controls.stop();
+    }, [inView, to, prefix]);
+
+    return (
+        <span ref={ref} aria-label={`${prefix}${to}`}>
+            {prefix}0
+        </span>
+    );
+}
 
 function LogoRow({ logos, reverse = false, duration }: { logos: string[]; reverse?: boolean; duration: string }) {
     return (
@@ -18,6 +45,73 @@ function LogoRow({ logos, reverse = false, duration }: { logos: string[]; revers
                     <Image src={src} alt={i >= logos.length ? "" : "Logo de cliente de Luciérnaga"} width={150} height={80} sizes="176px" className="max-h-full w-auto object-contain" />
                 </div>
             ))}
+        </div>
+    );
+}
+
+// Rotaciones fijas para la pila inicial (mismas en servidor y cliente)
+const pileRotation = (i: number) => ((i * 37) % 26) - 13;
+
+function MosaicTile({ src, index, cols, rows, progress }: { src: string; index: number; cols: number; rows: number; progress: MotionValue<number> }) {
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    // Desplazamiento (en % del propio tile) desde su celda hasta el centro de la pila
+    const dx = ((cols - 1) / 2 - col) * 100;
+    const dy = ((rows - 1) / 2 - row) * 100;
+    // Cada foto se despliega con un pequeño desfase: la de arriba de la pila sale primero
+    const start = 0.08 + ((projectImages.length - 1 - index) / projectImages.length) * 0.35;
+    const k = useTransform(progress, [start, start + 0.3], [1, 0], { clamp: true });
+    const x = useTransform(k, (v) => `${v * dx}%`);
+    const y = useTransform(k, (v) => `${v * dy}%`);
+    const rotate = useTransform(k, (v) => v * pileRotation(index));
+    const scale = useTransform(k, [1, 0], [0.82, 1]);
+
+    return (
+        <motion.div
+            className="group absolute p-[3px] md:p-1"
+            style={{ left: `${(col / cols) * 100}%`, top: `${(row / rows) * 100}%`, width: `${100 / cols}%`, height: `${100 / rows}%`, x, y, rotate, scale, zIndex: index }}
+        >
+            <div className="relative h-full w-full overflow-hidden border border-white/10 bg-bg-card shadow-[0_20px_40px_-12px_rgba(0,0,0,0.7)]">
+                <Image
+                    src={src}
+                    alt={`Proyecto de Luciérnaga ${index + 1}`}
+                    fill
+                    sizes="(max-width: 768px) 33vw, 16vw"
+                    className="object-cover grayscale transition-[filter,transform] duration-700 group-hover:scale-110 group-hover:grayscale-0"
+                />
+            </div>
+        </motion.div>
+    );
+}
+
+// Las fotos empiezan apiladas al centro y se despliegan en grilla con el scroll.
+function DeployMosaic() {
+    const ref = useRef<HTMLDivElement>(null);
+    const isDesktop = useMediaQuery("(min-width: 768px)");
+    const cols = isDesktop ? 6 : 3;
+    const rows = Math.ceil(projectImages.length / cols);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+    const hintOpacity = useTransform(scrollYProgress, [0.05, 0.25], [1, 0]);
+
+    return (
+        <div ref={ref} className="relative h-[260vh]">
+            <div className="sticky top-0 flex h-screen flex-col items-center justify-center gap-8 overflow-hidden px-5 pt-16">
+                <h3 className="text-center text-3xl md:text-5xl font-extrabold uppercase">Donde la estrategia cobra vida</h3>
+                <div
+                    className="relative w-full"
+                    style={{
+                        aspectRatio: `${cols} / ${rows}`,
+                        maxWidth: isDesktop ? "min(1200px, calc((100vh - 220px) * 2))" : "min(100%, calc((100vh - 200px) / 2))",
+                    }}
+                >
+                    {projectImages.map((src, i) => (
+                        <MosaicTile key={`${src}-${cols}`} src={src} index={i} cols={cols} rows={rows} progress={scrollYProgress} />
+                    ))}
+                </div>
+                <motion.p style={{ opacity: hintOpacity }} className="text-xs uppercase tracking-[0.2em] text-white/45">
+                    Sigue bajando
+                </motion.p>
+            </div>
         </div>
     );
 }
@@ -39,7 +133,7 @@ export default function ProyectosSection() {
     const half = Math.ceil(clientLogos.length / 2);
 
     return (
-        <section id="proyectos" className="relative bg-bg-dark section-spacing overflow-hidden">
+        <section id="proyectos" className="relative bg-bg-dark pt-[7.5rem] max-sm:pt-[4.5rem]">
             <div className="wrapper">
                 <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-end">
                     <Reveal className="lg:col-span-7">
@@ -51,7 +145,9 @@ export default function ProyectosSection() {
                     </Reveal>
                     <Reveal delay={0.15} className="lg:col-span-5">
                         <div className="border-l-4 border-amarillo pl-6">
-                            <p className="font-heading text-[clamp(5rem,12vw,10rem)] font-extrabold leading-[0.85] text-glow">+10</p>
+                            <p className="font-heading text-[clamp(5rem,12vw,10rem)] font-extrabold leading-[0.85] tabular-nums text-glow">
+                                <CountUp to={10} prefix="+" />
+                            </p>
                             <p className="mt-3 font-heading text-2xl md:text-3xl font-bold uppercase text-white">Años de experiencia</p>
                             <p className="mt-2 text-white/65">Transformando marcas con estrategias de alto impacto.</p>
                         </div>
@@ -59,46 +155,16 @@ export default function ProyectosSection() {
                 </div>
             </div>
 
-            {/* Logos de clientes */}
             <div className="mt-20 md:mt-24">
                 <p className="wrapper mb-6 font-heading text-sm font-bold uppercase tracking-[0.2em] text-white/50">Confían en nosotros</p>
-                <div
-                    ref={marqueeRef}
-                    className="marquee space-y-5 [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]"
-                >
+                <div ref={marqueeRef} className="marquee space-y-5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
                     <LogoRow logos={clientLogos.slice(0, half)} duration="55s" />
                     <LogoRow logos={clientLogos.slice(half)} duration="60s" reverse />
                 </div>
             </div>
 
-            {/* Mosaico: entra en blanco y negro y se enciende a color */}
-            <div className="wrapper mt-24 md:mt-32">
-                <Reveal>
-                    <h3 className="text-center text-3xl md:text-5xl font-extrabold uppercase">Donde la estrategia cobra vida</h3>
-                </Reveal>
-                <div className="mt-12 grid grid-cols-3 gap-1.5 md:grid-cols-6 md:gap-2">
-                    {projectImages.map((src, i) => (
-                        <motion.div
-                            key={src}
-                            initial={{ clipPath: "inset(100% 0 0 0)", filter: "grayscale(1) brightness(0.6)" }}
-                            whileInView={{ clipPath: "inset(0% 0 0 0)", filter: "grayscale(0) brightness(1)" }}
-                            viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-                            transition={{
-                                clipPath: { duration: 0.9, delay: (i % 6) * 0.07 + Math.floor(i / 6) * 0.12, ease: EASE_OUT },
-                                filter: { duration: 1.2, delay: 0.9 + i * 0.05 },
-                            }}
-                            className="group relative aspect-square overflow-hidden"
-                        >
-                            <Image
-                                src={src}
-                                alt={`Proyecto de Luciérnaga ${i + 1}`}
-                                fill
-                                sizes="(max-width: 768px) 33vw, 16vw"
-                                className="object-cover transition-transform duration-700 group-hover:scale-110"
-                            />
-                        </motion.div>
-                    ))}
-                </div>
+            <div className="mt-10">
+                <DeployMosaic />
             </div>
         </section>
     );
