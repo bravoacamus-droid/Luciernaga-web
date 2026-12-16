@@ -1,0 +1,16 @@
+{
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "security-guidance@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "modern-web-guidance@googlechrome": true,
+    "web-quality-skills@addy-web-quality-skills": true,
+    "chrome-devtools-mcp@chrome-devtools-plugins": true,
+    "ui-design@claude-code-workflows": true,
+    "frontend-mobile-development@claude-code-workflows": true,
+    "accessibility-compliance@claude-code-workflows": true,
+    "seo-technical-optimization@claude-code-workflows": true,
+    "frontend-mobile-security@claude-code-workflows": true,
+    "application-performance@claude-code-workflows": true
+  }
+}

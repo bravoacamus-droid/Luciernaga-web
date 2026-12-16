@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# Configuración personal de Claude Code
+.claude/settings.local.json
+
+# Propuestas de diseño (solo local)
+/propuestas/
