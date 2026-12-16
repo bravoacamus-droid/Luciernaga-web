@@ -1,87 +1,43 @@
-"use client";
-
-import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ChevronRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { courses } from "@/content/home";
 import Reveal from "@/components/ui/Reveal";
+import SectionHeader from "@/components/ui/SectionHeader";
 
-type Course = (typeof courses)[number];
-
-function CourseCard({ course, hidden }: { course: Course; hidden: boolean }) {
-    return (
-        <li
-            data-spotlight
-            aria-hidden={hidden}
-            className={`group mx-3 flex w-[82vw] max-w-[360px] shrink-0 flex-col bg-white text-azul-primary transition-transform duration-500 hover:-translate-y-2 ${hidden ? "motion-reduce:hidden" : ""}`}
-        >
-            <div className="relative aspect-[4/3] overflow-hidden bg-[radial-gradient(circle_at_50%_40%,#1F3FEA,#023566_75%)]">
-                <Image src={course.image} alt="" fill sizes="360px" className="object-contain p-4 transition-transform duration-700 group-hover:scale-105 group-hover:-rotate-1" />
-                <div className="absolute bottom-3 right-3 flex h-14 w-14 items-center justify-center rounded-full bg-white p-2 shadow-lg">
-                    <Image src={course.logo} alt="" width={48} height={48} className="h-auto w-full object-contain" />
-                </div>
-            </div>
-            <div className="flex flex-1 flex-col p-6 md:p-7">
-                <div className="flex flex-wrap gap-2">
-                    <span className="bg-amarillo px-2.5 py-1 font-heading text-[11px] font-bold uppercase tracking-widest text-black">{course.type}</span>
-                    {course.detail !== course.type && (
-                        <span className="border border-azul-primary/20 px-2.5 py-1 font-heading text-[11px] font-bold uppercase tracking-widest">{course.detail}</span>
-                    )}
-                </div>
-                <h3 className="mt-5 text-2xl font-extrabold uppercase leading-tight text-azul-primary">{course.title}</h3>
-                <dl className="mt-5 flex-1 space-y-4 text-sm">
-                    <div>
-                        <dt className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-magenta">Descripción</dt>
-                        <dd className="mt-1 leading-relaxed text-azul-primary/75">{course.description}</dd>
-                    </div>
-                    <div>
-                        <dt className="font-heading text-xs font-bold uppercase tracking-[0.18em] text-magenta">Dirigido a</dt>
-                        <dd className="mt-1 leading-relaxed text-azul-primary/75">{course.target}</dd>
-                    </div>
-                </dl>
-                <a
-                    href="#contacto"
-                    tabIndex={hidden ? -1 : undefined}
-                    className="mt-6 inline-flex items-center justify-between border-t border-azul-primary/15 pt-5 font-heading text-sm font-bold uppercase tracking-widest text-azul-electric transition-colors hover:text-magenta"
-                >
-                    Saber más
-                    <ChevronRight size={18} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
-                </a>
-            </div>
-        </li>
-    );
-}
-
-// Carrusel infinito: los cursos pasan solos y se detienen al pasar el mouse o con el foco.
 export default function CursosSection() {
-    const marqueeRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const el = marqueeRef.current;
-        if (!el) return;
-        const observer = new IntersectionObserver(([entry]) => {
-            el.dataset.paused = entry.isIntersecting ? "false" : "true";
-        });
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, []);
-
     return (
-        <section id="cursos" className="relative overflow-hidden bg-[linear-gradient(180deg,#1F3FEA_0%,#023566_100%)] section-spacing">
+        <section id="cursos" className="bg-white section-spacing">
             <div className="wrapper">
-                <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                    <h2 className="uppercase">Cursos y talleres</h2>
-                    <p className="hidden max-w-sm text-white/70 md:block">Pasa el mouse sobre un curso para detenerlo.</p>
-                </Reveal>
-            </div>
+                <SectionHeader label="Formación" title="Cursos y talleres" />
 
-            <div
-                ref={marqueeRef}
-                className="marquee mt-12 [&:focus-within_.marquee-track]:[animation-play-state:paused] [mask-image:linear-gradient(90deg,transparent,#000_5%,#000_95%,transparent)]"
-            >
-                <ul className="marquee-track py-4" style={{ ["--t" as string]: "55s" }}>
-                    {[...courses, ...courses].map((course, i) => (
-                        <CourseCard key={`${course.id}-${i}`} course={course} hidden={i >= courses.length} />
+                <ul className="mt-14 border-t border-azul-primary/10 lg:mt-20">
+                    {courses.map((course, i) => (
+                        <li key={course.id} className="border-b border-azul-primary/10">
+                            <Reveal delay={i * 0.05} className="group grid grid-cols-[3.5rem_1fr] gap-x-5 gap-y-4 py-9 transition-colors duration-500 md:grid-cols-[4rem_14rem_1fr_auto] md:items-start md:gap-x-10">
+                                <div className="flex h-14 w-14 items-center justify-center rounded-full border border-azul-primary/10 bg-white p-2.5 md:h-16 md:w-16">
+                                    <Image src={course.logo} alt="" width={48} height={48} className="h-auto w-full object-contain" />
+                                </div>
+                                <div className="col-start-2 md:col-start-auto">
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-azul-primary/55">{course.type}</p>
+                                    {course.detail !== course.type && <p className="mt-1 font-heading text-lg font-bold text-azul-electric">{course.detail}</p>}
+                                </div>
+                                <div className="col-span-2 md:col-span-1">
+                                    <h3 className="text-2xl font-bold text-azul-primary">{course.title}</h3>
+                                    <p className="mt-3 max-w-2xl leading-relaxed text-azul-primary/65">{course.description}</p>
+                                    <p className="mt-3 text-sm text-azul-primary/55">
+                                        <span className="font-semibold text-azul-primary/75">Dirigido a:</span> {course.target}
+                                    </p>
+                                </div>
+                                <a
+                                    href="#contacto"
+                                    className="col-span-2 inline-flex items-center gap-2 self-start font-heading text-sm font-bold uppercase tracking-widest text-azul-primary transition-colors hover:text-azul-electric md:col-span-1 md:pt-1"
+                                >
+                                    Saber más
+                                    <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
+                                    <span className="sr-only">sobre {course.title}</span>
+                                </a>
+                            </Reveal>
+                        </li>
                     ))}
                 </ul>
             </div>

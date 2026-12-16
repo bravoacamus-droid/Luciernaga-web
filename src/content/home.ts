@@ -28,7 +28,6 @@ export const services = [
     {
         id: "01",
         title: "Branding",
-        video: "/media/servicio-branding",
         description: "Construimos la identidad visual y estratégica de tu marca. Desde la concepción hasta la implementación, cada elemento comunica quién eres.",
         items: [
             { name: "Manual de Marca", description: "Directrices estratégicas que definen la esencia y aplicación coherente de tu identidad visual." },
@@ -40,7 +39,6 @@ export const services = [
     {
         id: "02",
         title: "Producción Audiovisual",
-        video: "/media/servicio-audiovisual",
         description: "Capturamos la esencia de tu marca a través de imágenes y videos que conectan, inspiran y venden.",
         items: [
             { name: "Fotografía de producto", description: "Imágenes profesionales que destacan las características y valor de tus productos." },
@@ -52,7 +50,6 @@ export const services = [
     {
         id: "03",
         title: "Prevención de Crisis",
-        video: "/media/servicio-crisis",
         description: "Anticipamos, preparamos y protegemos. Tu reputación es tu activo más valioso y merece un blindaje estratégico.",
         items: [
             { name: "Mapa de Riesgos", description: "Análisis anticipado de escenarios críticos que podrían comprometer tu reputación." },
@@ -64,7 +61,6 @@ export const services = [
     {
         id: "04",
         title: "Posicionamiento en Medios",
-        video: "/media/servicio-medios",
         description: "Posicionamos tu marca en los medios que importan. Generamos cobertura, credibilidad y alcance real.",
         items: [
             { name: "Difusión de Nota de Prensa", description: "Distribución estratégica de información relevante a medios clave de tu industria." },
@@ -75,7 +71,6 @@ export const services = [
     {
         id: "05",
         title: "Responsabilidad Social",
-        video: "/media/servicio-rse",
         description: "Integramos el impacto social en tu estrategia organizacional. Responsabilidad que genera valor compartido.",
         items: [
             { name: "Estudios de Línea Base", description: "Diagnóstico inicial de condiciones sociales y ambientales previo a intervenciones." },
@@ -86,7 +81,6 @@ export const services = [
     {
         id: "06",
         title: "Desarrollo & Posicionamiento Web",
-        video: null,
         description: "Diseñamos experiencias digitales que posicionan tu marca y convierten visitantes en clientes. Explora nuestros casos de éxito:",
         items: [
             { name: "Sitio Web", description: "Plataformas digitales optimizadas que convierten visitantes en clientes y oportunidades." },
@@ -144,7 +138,6 @@ export const webProjects = [
 export const consultorias = [
     {
         title: "Marca Personal",
-        image: "/images/consultorias/marca personal.webp",
         tag: "Líder profesional",
         target: "Dirigida a líderes, CEOs, emprendedores, mujeres profesionales, etc.",
         quote: "“Tu nombre ya es una marca, te des cuenta o no. Hagamos que juegue a tu favor”.",
@@ -152,7 +145,6 @@ export const consultorias = [
     },
     {
         title: "Comunicación Corporativa",
-        image: "/images/consultorias/comunicacion corporativa.webp",
         tag: "Empresa",
         target: "Para empresas, instituciones, consultoras.",
         quote: "“Si tu marca no comunica con intención, otros llenarán el silencio por ti.”",
@@ -160,7 +152,6 @@ export const consultorias = [
     },
     {
         title: "Comunicación Interna",
-        image: "/images/consultorias/comunicacion interna.webp",
         tag: "Colaboradores",
         target: "Para gestionar cultura organizacional y clima laboral.",
         quote: "“Una cultura fuerte no se improvisa: se comunica, se escucha y se construye cada día.”",
@@ -168,7 +159,6 @@ export const consultorias = [
     },
     {
         title: "Comunicación Política",
-        image: "/images/consultorias/comunicacion politica.webp",
         tag: "Perfil político",
         target: "Para candidatos, autoridades, partidos, equipos técnicos.",
         quote: "“No basta con tener la razón, necesitas conectar y persuadir con estrategia.”",
@@ -177,26 +167,24 @@ export const consultorias = [
 ];
 
 export const methodSteps = [
-    { char: "S", title: "Situación", subtitle: "Diagnóstico", color: "#1F3FEA", image: "/images/metodo/fase1horizontal.webp",
+    { char: "S", title: "Situación", subtitle: "Diagnóstico", color: "#1F3FEA",
         text: "Evaluamos el estado actual de tu marca, su posicionamiento, percepción y canales digitales para identificar fortalezas, oportunidades y brechas." },
-    { char: "E", title: "Estrategia", subtitle: "Hoja de Ruta", color: "#F33869", image: "/images/metodo/fase2horizontal.webp",
+    { char: "E", title: "Estrategia", subtitle: "Hoja de Ruta", color: "#F33869",
         text: "Trazamos el camino. Definimos objetivos claros, públicos clave y la dirección que alineará todas tus acciones con tus metas de negocio." },
-    { char: "N", title: "Narrativa", subtitle: "Voz Auténtica", color: "#FFED00", image: "/images/metodo/fase3horizontal.webp",
+    { char: "N", title: "Narrativa", subtitle: "Voz Auténtica", color: "#FFED00",
         text: "Construimos tu voz. Diseñamos el mensaje central, tono, pilares de contenido y storytelling que conecten con tu audiencia desde la autenticidad." },
-    { char: "T", title: "Tácticas", subtitle: "Visibilidad", color: "#1F3FEA", image: "/images/metodo/fase4horizontal.webp",
+    { char: "T", title: "Tácticas", subtitle: "Visibilidad", color: "#1F3FEA",
         text: "Seleccionamos los canales y acciones más efectivos (redes, web, email, UGC/EGC) para que tu marca se vea donde importa y cuando importa." },
-    { char: "I", title: "Impulso", subtitle: "Aceleración Digital", color: "#F33869", image: "/images/metodo/fase5horizontal.webp",
+    { char: "I", title: "Impulso", subtitle: "Aceleración Digital", color: "#F33869",
         text: "Activamos campañas, contenidos, automatizaciones y herramientas de IA que potencien tu presencia, generen interacción y conviertan." },
-    { char: "D", title: "Despliegue", subtitle: "Ejecución", color: "#FFED00", image: "/images/metodo/fase6horizontal.webp",
+    { char: "D", title: "Despliegue", subtitle: "Ejecución", color: "#FFED00",
         text: "Ejecutamos con orden. Implementamos tu plan integral asegurando coherencia visual, discursiva y estratégica en todos los frentes." },
-    { char: "O", title: "Optimización", subtitle: "Mejora Continua", color: "#1F3FEA", image: "/images/metodo/fase7horizontal.webp",
+    { char: "O", title: "Optimización", subtitle: "Mejora Continua", color: "#1F3FEA",
         text: "Medimos, analizamos y afinamos. A partir de los datos, ajustamos continuamente para maximizar resultados y garantizar evolución constante." },
 ];
 
-export const projectImages = [
-    "1.webp", "10.jpeg", "2.webp", "11.png", "3.png", "12.png", "4.png", "13.png", "5.png",
-    "14.jpeg", "6.webp", "15.png", "7.webp", "16.png", "8.png", "17.png", "9.webp", "18.webp",
-].map((f) => `/images/proyects/${f}`);
+// Selección sobria de fotos de proyectos (sin afiches ni piezas gráficas)
+export const projectImages = ["11.png", "12.png", "17.png", "15.png", "18.webp", "13.png"].map((f) => `/images/proyects/${f}`);
 
 export const clientLogos = [
     "Logo ESAN.jpg", "Uni-logo_transparente_granate.png", "Untitled design (19).png",
@@ -262,7 +250,6 @@ export const courses = [
         title: "Prompting para ChatGPT y herramientas IA",
         type: "Diplomado Internacional",
         detail: "Diplomado Internacional",
-        image: "/images/cursos/prompting.png",
         logo: "/images/cursos/logoprompting.png",
         description: "Domina la ingeniería de prompts. Aprende a estructurar comandos precisos para maximizar el potencial de ChatGPT y otras IAs generativas.",
         target: "Profesionales, Marketers y Devs.",
@@ -272,7 +259,6 @@ export const courses = [
         title: "LinkedIN desde cero con IA",
         type: "Taller Presencial",
         detail: "+ 150 asistentes",
-        image: "/images/cursos/linkedin.png",
         logo: "/images/cursos/logolinkedin.png",
         description: "Potencia tu marca personal y estrategia B2B. Optimiza tu perfil, genera contenido viral y conecta con oportunidades de alto valor.",
         target: "Emprendedores y Buscadores de Empleo.",
@@ -282,7 +268,6 @@ export const courses = [
         title: "Cursos Netzun",
         type: "Plataforma Online",
         detail: "+ 8MIL Capacitados",
-        image: "/images/cursos/netzun.png",
         logo: "/images/cursos/netzunlogo.png",
         description: "Acceso ilimitado a una biblioteca de conocimiento. Fórmate en las habilidades más demandadas con una plataforma líder.",
         target: "Estudiantes y Profesionales.",
@@ -292,7 +277,6 @@ export const courses = [
         title: "Liderazgo Femenino en la era de la IA",
         type: "Programa Exclusivo",
         detail: "+ 60 asistentes",
-        image: "/images/cursos/liderazgo.png",
         logo: "/images/cursos/logoliderazgo.png",
         description: "Un programa exclusivo que fusiona habilidades directivas con el poder de la Inteligencia Artificial para mujeres visionarias.",
         target: "Mujeres Ejecutivas y Líderes.",
@@ -302,7 +286,6 @@ export const courses = [
         title: "IA para marcas con garra",
         type: "Bootcamp Intensivo",
         detail: "+ 150 asistentes",
-        image: "/images/cursos/iaparamarcas.png",
         logo: "/images/cursos/logoiaparamarcas.png",
         description: "Marketing disruptivo. Crea identidades de marca sólidas y campañas impactantes utilizando herramientas de vanguardia.",
         target: "Agencias y Brand Managers.",

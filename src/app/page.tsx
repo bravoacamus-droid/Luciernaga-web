@@ -1,4 +1,5 @@
 import HeroSection from "@/components/sections/HeroSection";
+import ClientesStrip from "@/components/sections/ClientesStrip";
 import AboutSection from "@/components/sections/AboutSection";
 import ServiciosSection from "@/components/sections/ServiciosSection";
 import ConsultoriasSection from "@/components/sections/ConsultoriasSection";
@@ -16,6 +17,7 @@ export default function Home() {
         <>
             <IntroLoader />
             <HeroSection />
+            <ClientesStrip />
             <AboutSection />
             <ServiciosSection />
             <ConsultoriasSection />

@@ -1,190 +1,119 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, Plus } from "lucide-react";
 import { services, webProjects } from "@/content/home";
 import Reveal, { EASE_OUT } from "@/components/ui/Reveal";
-import LazyVideo from "@/components/ui/LazyVideo";
-import useMediaQuery from "@/components/ui/useMediaQuery";
-import CasosCarousel from "./CasosCarousel";
+import SectionHeader from "@/components/ui/SectionHeader";
 
-type Service = (typeof services)[number];
-const n = services.length;
-
-function ServiceMedia({ service }: { service: Service }) {
-    if (service.video) {
-        return (
-            <div className="relative aspect-video overflow-hidden bg-azul-primary">
-                <LazyVideo src={service.video} className="absolute inset-0 h-full w-full object-cover" />
-                <span className="absolute bottom-3 left-3 bg-bg-dark/80 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-white/80">
-                    Reel · {service.title}
-                </span>
-            </div>
-        );
-    }
+function ServiceRow({ service, open, onToggle }: { service: (typeof services)[number]; open: boolean; onToggle: () => void }) {
+    const panelId = `servicio-${service.id}`;
     return (
-        <a href="#casos" className="group block">
-            <span className="grid grid-cols-2 gap-1.5">
-                {webProjects.slice(0, 4).map((p) => (
-                    <span key={p.title} className="relative aspect-[4/3] overflow-hidden bg-azul-primary">
-                        <Image src={`${p.media}.webp`} alt="" fill sizes="240px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
-                    </span>
-                ))}
-            </span>
-            <span className="mt-3 inline-flex items-center gap-2 font-heading text-sm font-bold uppercase tracking-widest text-amarillo">
-                Ver casos de éxito <ArrowUpRight size={18} aria-hidden="true" className="rotate-90" />
-            </span>
-        </a>
-    );
-}
-
-function ServiceItems({ service, compact = false }: { service: Service; compact?: boolean }) {
-    return (
-        <ul className={compact ? "divide-y divide-white/15 border-y border-white/15" : "grid grid-cols-1 gap-px bg-white/15 sm:grid-cols-2"}>
-            {service.items.map((item, i) => (
-                <motion.li
-                    key={item.name}
-                    initial={{ opacity: 0, x: compact ? 20 : 0, y: compact ? 0 : 16 }}
-                    animate={{ opacity: 1, x: 0, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.15 + i * 0.07, ease: EASE_OUT }}
-                    className={compact ? "py-3.5" : "bg-azul-electric p-5"}
+        <li className="border-b border-azul-primary/10">
+            <h3>
+                <button
+                    type="button"
+                    onClick={onToggle}
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    className="group grid w-full grid-cols-[3rem_1fr_auto] items-start gap-4 py-7 text-left md:grid-cols-[5rem_1fr_1.2fr_auto] md:gap-8"
                 >
-                    <h4 className="text-base md:text-lg font-bold">{item.name}</h4>
-                    <p className="mt-1 text-sm leading-relaxed text-white/75">{item.description}</p>
-                </motion.li>
-            ))}
-        </ul>
-    );
-}
-
-// Barrita de avance de cada pestaña: se llena mientras se recorre ese servicio.
-function TabFill({ progress, index }: { progress: MotionValue<number>; index: number }) {
-    const scaleY = useTransform(progress, (v) => Math.min(1, Math.max(0, v * n - index)));
-    return (
-        <span aria-hidden="true" className="absolute bottom-3 left-0 top-3 w-1 bg-white/15">
-            <motion.span className="block h-full w-full origin-top bg-amarillo shadow-[0_0_14px_rgba(255,237,0,0.8)]" style={{ scaleY }} />
-        </span>
-    );
-}
-
-// Escritorio: la sección queda fija y el servicio cambia solo con el scroll.
-function ServiciosDesktop() {
-    const trackRef = useRef<HTMLDivElement>(null);
-    const [active, setActive] = useState(0);
-    const { scrollYProgress } = useScroll({ target: trackRef, offset: ["start start", "end end"] });
-    useMotionValueEvent(scrollYProgress, "change", (v) => setActive(Math.min(n - 1, Math.max(0, Math.floor(v * n)))));
-
-    const goTo = (i: number) => {
-        const track = trackRef.current;
-        if (!track) return;
-        const top = track.getBoundingClientRect().top + window.scrollY;
-        const distance = track.offsetHeight - window.innerHeight;
-        window.scrollTo({ top: top + distance * ((i + 0.35) / n), behavior: "smooth" });
-    };
-
-    const service = services[active];
-
-    return (
-        <div ref={trackRef} className="relative bg-azul-electric" style={{ height: `${n * 75 + 100}vh` }}>
-            <div className="sticky top-0 flex h-screen items-center overflow-hidden pt-16">
-                <div className="wrapper grid w-full grid-cols-12 gap-14">
-                    <nav aria-label="Servicios" className="col-span-4 self-center">
-                        <ol>
-                            {services.map((s, i) => (
-                                <li key={s.id}>
-                                    <button
-                                        type="button"
-                                        onClick={() => goTo(i)}
-                                        aria-current={i === active ? "true" : undefined}
-                                        className={`relative w-full border-b border-white/15 py-4 pl-7 text-left font-heading font-bold uppercase transition-colors duration-300 ${
-                                            i === active ? "text-white" : "text-white/50 hover:text-white/80"
-                                        }`}
-                                    >
-                                        <TabFill progress={scrollYProgress} index={i} />
-                                        <span className="mr-3 text-xs opacity-60">{s.id}</span>
-                                        <span className="text-xl xl:text-2xl">{s.title}</span>
-                                    </button>
-                                </li>
-                            ))}
-                        </ol>
-                        <p className="mt-6 text-xs uppercase tracking-[0.2em] text-white/45">Sigue bajando para ver cada servicio</p>
-                    </nav>
-
-                    <div className="col-span-8 self-center" aria-live="polite">
-                        <AnimatePresence mode="wait" initial={false}>
-                            <motion.div
-                                key={service.id}
-                                initial={{ opacity: 0, y: 40, filter: "blur(6px)" }}
-                                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                                exit={{ opacity: 0, y: -30, filter: "blur(6px)" }}
-                                transition={{ duration: 0.5, ease: EASE_OUT }}
-                            >
-                                <p className="font-heading text-sm font-bold text-amarillo">{service.id} / 06</p>
-                                <h3 className="mt-2 text-[clamp(2.2rem,3.8vw,4rem)] font-extrabold uppercase leading-[0.95]">{service.title}</h3>
-                                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-white/85">{service.description}</p>
-                                <div className="mt-8 grid grid-cols-12 gap-8">
-                                    <div className="col-span-7">
-                                        <ServiceMedia service={service} />
-                                    </div>
-                                    <div className="col-span-5">
-                                        <ServiceItems service={service} compact />
-                                    </div>
-                                </div>
-                            </motion.div>
-                        </AnimatePresence>
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-// Celular: los servicios uno debajo del otro, cada uno entra al llegar.
-function ServiciosMobile() {
-    return (
-        <div className="bg-azul-electric section-spacing">
-            <div className="wrapper space-y-16">
-                {services.map((s) => (
-                    <Reveal key={s.id}>
-                        <article>
-                            <p className="font-heading text-sm font-bold text-amarillo">{s.id} / 06</p>
-                            <h3 className="mt-2 text-3xl font-extrabold uppercase">{s.title}</h3>
-                            <p className="mt-3 text-white/85 leading-relaxed">{s.description}</p>
-                            <div className="mt-6">
-                                <ServiceMedia service={s} />
-                            </div>
-                            <div className="mt-6">
-                                <ServiceItems service={s} />
-                            </div>
-                        </article>
-                    </Reveal>
-                ))}
-            </div>
-        </div>
+                    <span className="pt-1 font-heading text-sm font-bold text-azul-primary/40">{service.id}</span>
+                    <span className="font-heading text-2xl font-bold text-azul-primary transition-colors group-hover:text-azul-electric md:text-3xl">{service.title}</span>
+                    <span className="hidden pt-1 text-[15px] leading-relaxed text-azul-primary/65 md:block">{service.description}</span>
+                    <span
+                        aria-hidden="true"
+                        className={`mt-1 flex h-9 w-9 items-center justify-center border border-azul-primary/20 text-azul-primary transition-[transform,background-color,color] duration-300 group-hover:border-azul-primary ${open ? "rotate-45 bg-azul-primary text-white" : ""}`}
+                    >
+                        <Plus size={16} />
+                    </span>
+                </button>
+            </h3>
+            <AnimatePresence initial={false}>
+                {open && (
+                    <motion.div
+                        id={panelId}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.45, ease: EASE_OUT }}
+                        className="overflow-hidden"
+                    >
+                        <div className="grid grid-cols-1 gap-x-8 pb-10 md:grid-cols-[5rem_1fr]">
+                            <p className="mb-6 text-azul-primary/70 md:col-start-2 md:hidden">{service.description}</p>
+                            <ul className="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 md:col-start-2">
+                                {service.items.map((item) => (
+                                    <li key={item.name} className="border-l border-amarillo pl-4">
+                                        <p className="font-heading font-bold text-azul-primary">{item.name}</p>
+                                        <p className="mt-1 text-sm leading-relaxed text-azul-primary/65">{item.description}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </li>
     );
 }
 
 export default function ServiciosSection() {
-    const isDesktop = useMediaQuery("(min-width: 1024px)");
+    const [open, setOpen] = useState<string[]>([services[0].id]);
+    const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
 
     return (
-        <section id="servicios" className="relative">
-            <div className="bg-white py-20 md:py-28">
-                <div className="wrapper">
-                    <Reveal>
-                        <p className="inline-block bg-azul-primary px-3 py-1 font-heading text-xs font-bold uppercase tracking-[0.2em] text-white">Servicios</p>
-                        <h2 className="mt-6 max-w-5xl text-[clamp(2.4rem,6vw,5.5rem)] font-extrabold uppercase leading-[0.95] text-azul-primary">
-                            Transformamos <span className="text-magenta">ideas</span> en impacto, estrategia en resultados.
-                        </h2>
+        <section id="servicios" className="bg-[#F4F6F9] section-spacing">
+            <div className="wrapper">
+                <SectionHeader label="Servicios" title="Transformamos ideas en impacto, estrategia en resultados." />
+
+                <Reveal className="mt-14 lg:mt-20">
+                    <ul className="border-t border-azul-primary/10">
+                        {services.map((s) => (
+                            <ServiceRow key={s.id} service={s} open={open.includes(s.id)} onToggle={() => toggle(s.id)} />
+                        ))}
+                    </ul>
+                </Reveal>
+
+                {/* Casos de éxito de Desarrollo & Posicionamiento Web */}
+                <div id="casos" className="scroll-mt-24 pt-24 lg:pt-32">
+                    <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+                        <div>
+                            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-azul-primary/50">Desarrollo & Posicionamiento Web</p>
+                            <h3 className="mt-3 text-3xl font-bold text-azul-primary md:text-4xl">Casos de éxito</h3>
+                        </div>
+                        <p className="max-w-md text-azul-primary/65">Diseñamos experiencias digitales que posicionan tu marca y convierten visitantes en clientes.</p>
                     </Reveal>
+
+                    <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                        {webProjects.map((p, i) => (
+                            <li key={p.title}>
+                                <Reveal delay={(i % 3) * 0.08}>
+                                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
+                                        <div className="relative aspect-[16/10] overflow-hidden bg-azul-primary/5">
+                                            <Image
+                                                src={`${p.media}.webp`}
+                                                alt={`Sitio web de ${p.title}`}
+                                                fill
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px"
+                                                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                                            />
+                                        </div>
+                                        <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-azul-primary/50">{p.category}</p>
+                                        <p className="mt-2 flex items-center gap-2 font-heading text-xl font-bold text-azul-primary">
+                                            {p.title}
+                                            <ArrowUpRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                        </p>
+                                        <p className="mt-2 text-sm leading-relaxed text-azul-primary/65">{p.longDesc}</p>
+                                        <span className="sr-only">(abre en una pestaña nueva)</span>
+                                    </a>
+                                </Reveal>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
             </div>
-
-            {isDesktop ? <ServiciosDesktop /> : <ServiciosMobile />}
-
-            <CasosCarousel />
         </section>
     );
 }
