@@ -6,6 +6,7 @@ import { motion, useMotionValueEvent, useScroll, useSpring } from "framer-motion
 import { methodSteps } from "@/content/home";
 import Reveal, { EASE_OUT } from "@/components/ui/Reveal";
 import Eyebrow from "@/components/ui/Eyebrow";
+import Fireflies from "@/components/ui/Fireflies";
 
 // La línea de luz amarilla avanza con el scroll y "enciende" cada fase.
 export default function MetodoSection() {
@@ -19,7 +20,8 @@ export default function MetodoSection() {
 
     return (
         <section id="metodologia" className="relative bg-[linear-gradient(180deg,#010b14_0%,#041424_100%)] section-spacing">
-            <div className="wrapper">
+            <Fireflies count={8} className="opacity-40" />
+            <div className="wrapper relative">
                 <Reveal className="max-w-3xl">
                     <Eyebrow>Nuestro Framework</Eyebrow>
                     <h2 className="mt-5">Método S.E.N.T.I.D.O.</h2>

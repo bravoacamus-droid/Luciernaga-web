@@ -7,6 +7,7 @@ import { Mail, Phone, Linkedin, Facebook, Instagram, ArrowRight, Check, X } from
 import { contact, socials } from "@/content/site";
 import { EASE_OUT } from "@/components/ui/Reveal";
 import Eyebrow from "@/components/ui/Eyebrow";
+import Fireflies from "@/components/ui/Fireflies";
 
 const socialIcons = { LinkedIn: Linkedin, Facebook, Instagram };
 
@@ -71,6 +72,7 @@ export default function ContactoSection() {
                 <Image src="/images/fondocontact3.webp" alt="" fill sizes="100vw" className="object-cover opacity-40" />
             </motion.div>
             <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(120deg,#010b14_20%,rgba(2,53,102,0.75)_70%,rgba(31,63,234,0.5))]" />
+            <Fireflies count={8} className="opacity-60" />
 
             <div className="wrapper relative grid grid-cols-1 gap-12 lg:grid-cols-[1fr_auto_1.3fr] lg:gap-16">
                 {/* Mitad izquierda */}

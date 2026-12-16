@@ -61,6 +61,7 @@ export default function AboutSection() {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true, margin: "0px 0px -10% 0px" }}
                                 transition={{ duration: 0.8, delay: i * 0.12, ease: EASE_OUT }}
+                                data-spotlight
                                 className="group relative bg-bg-dark p-8 md:p-10"
                             >
                                 <span
@@ -68,7 +69,7 @@ export default function AboutSection() {
                                     className="absolute left-0 right-0 top-0 h-[3px] origin-left scale-x-[0.25] transition-transform duration-500 group-hover:scale-x-100"
                                     style={{ backgroundColor: area.color }}
                                 />
-                                <Icon size={30} aria-hidden="true" style={{ color: area.color }} />
+                                <Icon size={30} aria-hidden="true" style={{ color: area.color }} className="transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-110 group-hover:drop-shadow-[0_0_12px_currentColor]" />
                                 <h3 className="mt-6 text-2xl md:text-3xl font-bold">{area.title}</h3>
                                 <p className="mt-2 font-heading text-sm font-semibold uppercase tracking-wider" style={{ color: area.color }}>
                                     {area.enfoque}

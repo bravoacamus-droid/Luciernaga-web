@@ -285,6 +285,114 @@ a {
   animation-play-state: paused;
 }
 
+/* === EFECTOS: HALO DEL CURSOR === */
+.cursor-halo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 9998;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  border: 1px solid rgba(255, 237, 0, 0.55);
+  background: radial-gradient(circle, rgba(255, 237, 0, 0.18), rgba(255, 237, 0, 0) 70%);
+  box-shadow: 0 0 24px rgba(255, 237, 0, 0.25);
+  transition: opacity 0.3s ease;
+  will-change: transform;
+}
+
+/* === EFECTOS: FOCO DE LUZ EN TARJETAS === */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Brillo interior que sigue al mouse */
+[data-spotlight]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 237, 0, 0.1), transparent 60%);
+  transition: opacity 0.4s ease;
+}
+
+/* Borde que se ilumina cerca del mouse */
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 237, 0, 0.9), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 0.4s ease;
+}
+
+[data-spotlight]:hover::after,
+[data-spotlight]:hover::before {
+  opacity: 1;
+}
+
+/* === EFECTOS: BRILLO QUE CRUZA BOTONES === */
+.btn-primary,
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-primary::after,
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:hover::after,
+.btn-shine:hover::after {
+  transform: translateX(120%);
+}
+
+/* === EFECTOS: REFLEJO QUE CRUZA UNA TARJETA AL ENTRAR === */
+@keyframes sheen {
+  from { transform: translateX(-130%) skewX(-18deg); }
+  to { transform: translateX(260%) skewX(-18deg); }
+}
+
+.sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sheen::after {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+}
+
+.sheen.is-on::after {
+  animation: sheen 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Intro: no se muestra si ya se vio o con movimiento reducido */
 html.intro-seen .intro-overlay {
   display: none;
@@ -307,7 +415,8 @@ html.intro-seen .intro-overlay {
     scroll-behavior: auto !important;
   }
 
-  .firefly {
+  .firefly,
+  .cursor-halo {
     display: none;
   }
 

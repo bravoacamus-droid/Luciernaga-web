@@ -76,11 +76,14 @@ export default function EquipoSection() {
                                     aria-hidden="true"
                                     className="absolute inset-x-[8%] bottom-0 top-[12%] -skew-x-12 bg-[linear-gradient(160deg,#F33869,#023566)] transition-transform duration-700 group-hover:-skew-x-6"
                                 />
+                                {/* Halo de luz detrás del retrato */}
+                                <div aria-hidden="true" className="absolute left-1/2 top-1/3 h-2/3 w-2/3 -translate-x-1/2 rounded-full bg-amarillo/0 blur-3xl transition-colors duration-700 group-hover:bg-amarillo/25" />
                                 <Image
                                     src={member.image}
                                     alt={`${member.name}, ${member.role}`}
                                     fill
-                                    sizes="(max-width: 1024px) 50vw, 400px"
+                                    quality={90}
+                                    sizes="(max-width: 1024px) 50vw, 560px"
                                     className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
                                 />
                             </div>

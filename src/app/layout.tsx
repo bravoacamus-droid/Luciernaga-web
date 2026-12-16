@@ -4,6 +4,7 @@ import "./globals.css";
 import LenisProvider from "@/components/providers/LenisProvider";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import Effects from "@/components/ui/Effects";
 
 const leagueSpartan = League_Spartan({
   variable: "--font-heading",
@@ -120,11 +121,11 @@ export default function RootLayout({
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
-        {/* Decide el intro antes de pintar: oculto si ya se vio, "pending" si se va a mostrar */}
+        {/* Decide el preloader antes de pintar: oculto con "reducir movimiento", "pending" en la home */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var d=document.documentElement;if(sessionStorage.getItem('introShown')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-seen');else if(location.pathname==='/')d.dataset.intro='pending'}catch(e){}",
+              "try{var d=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-seen');else if(location.pathname==='/')d.dataset.intro='pending'}catch(e){}",
           }}
         />
       </head>
@@ -137,6 +138,7 @@ export default function RootLayout({
           <Footer />
           {/* Noise texture overlay */}
           <div className="noise-overlay" aria-hidden="true" />
+          <Effects />
         </LenisProvider>
       </body>
     </html>

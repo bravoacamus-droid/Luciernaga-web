@@ -11,6 +11,7 @@ type Course = (typeof courses)[number];
 function CourseCard({ course, hidden }: { course: Course; hidden: boolean }) {
     return (
         <li
+            data-spotlight
             aria-hidden={hidden}
             className={`group mx-3 flex w-[82vw] max-w-[360px] shrink-0 flex-col bg-white text-azul-primary transition-transform duration-500 hover:-translate-y-2 ${hidden ? "motion-reduce:hidden" : ""}`}
         >
