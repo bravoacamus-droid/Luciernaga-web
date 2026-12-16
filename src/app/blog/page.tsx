@@ -1,48 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
+import { posts } from '@/content/blog';
 import Image from 'next/image';
 import { ArrowRight, ArrowLeft, ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
 
-// --- DATA: Same as BlogSection (Simulated for 2026) ---
-// In a real app, this would be fetched from a CMS or API
-const articles = [
-    {
-        id: 1,
-        date: '18 FEBRERO 2026',
-        title: '¿Es tu marca realmente soberana de su comunicación?',
-        slug: 'soberania-digital',
-        image: '/images/blog/marca.webp',
-        category: 'Estrategia',
-        excerpt: 'En un ecosistema dominado por algoritmos, la independencia ya no es opcional.'
-    },
-    {
-        id: 2,
-        date: '10 FEBRERO 2026',
-        title: 'El color del año 2026: ¿Por qué el mundo del diseño reacciona así?',
-        slug: 'color-2026',
-        image: '/images/blog/colores.webp',
-        category: 'Tendencias',
-        excerpt: 'Pantone ha hablado y el "Ethereal Mist" divide opiniones. Un análisis profundo.'
-    },
-    {
-        id: 3,
-        date: '05 ENERO 2026',
-        title: 'UX en la Era Agentica: Todo lo que debes saber sobre ChatGPT Atlas',
-        slug: 'ux-agentica',
-        image: '/images/blog/Agentica.webp',
-        category: 'Tecnología',
-        excerpt: 'La interfaz gráfica está muriendo. Bienvenido a la era de la intención.'
-    },
-    {
-        id: 4,
-        date: '28 DICIEMBRE 2025',
-        title: 'El Renacimiento del Print: ¿Por qué las marcas digitales están imprimiendo revistas?',
-        slug: 'renacimiento-print',
-        image: '/images/blog/print.webp',
-        category: 'Cultura Visual',
-        excerpt: 'En un mundo efímero de stories de 24 horas, el papel se ha convertido en el nuevo lujo silencioso.'
-    }
-];
+const articles = posts;
 
 export const metadata = {
     title: 'Blog | Luciernaga Editorial',
@@ -151,7 +113,7 @@ export default function BlogIndexPage() {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
                         {otherArticles.map((article) => (
-                            <Link href={`/blog/${article.slug}`} key={article.id} className="group flex flex-col gap-6">
+                            <Link href={`/blog/${article.slug}`} key={article.slug} className="group flex flex-col gap-6">
 
                                 {/* Image Thumb - WITH PLACEHOLDER LOGIC */}
                                 <div className="relative w-full aspect-[4/3] overflow-hidden shadow-lg border-b-4 border-[#023566] transition-transform duration-500 group-hover:-translate-y-2 bg-gray-100 flex items-center justify-center">

@@ -1,195 +1,154 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence, useScroll, useSpring } from "framer-motion";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { Facebook, Instagram, Linkedin, ArrowUpRight } from "lucide-react";
+import { navLinks, socials } from "@/content/site";
+import { useIntroDone } from "@/components/ui/IntroLoader";
 
-const navLinks = [
-    { href: "#inicio", label: "Inicio" },
-    { href: "#nosotros", label: "Nosotros" },
-    { href: "#metodologia", label: "Método" },
-    { href: "#servicios", label: "Servicios" },
-    { href: "#equipo", label: "Equipo" },
-    { href: "#cursos", label: "Cursos" },
-    { href: "#blog", label: "Blog" },
-    { href: "#contacto", label: "Contáctanos" }
-];
+const socialIcons = { LinkedIn: Linkedin, Facebook, Instagram };
 
 export default function Navbar() {
     const [isScrolled, setIsScrolled] = useState(false);
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [isIntroDone, setIsIntroDone] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const introDone = useIntroDone();
+    const pathname = usePathname();
+    // Fuera de la home (p. ej. /blog, fondo blanco) el navbar siempre lleva fondo
+    const solid = isScrolled || isOpen || pathname !== "/";
+    const { scrollYProgress } = useScroll();
+    const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.3 });
 
     useEffect(() => {
-        // Chequear si ya se vio el intro en esta sesión
-        if (typeof window !== "undefined") {
-            const introShown = sessionStorage.getItem("introShown");
-            if (introShown) {
-                setIsIntroDone(true);
-            }
-        }
-
-        const handleScroll = () => {
-            setIsScrolled(window.scrollY > 20);
-        };
-
-        const handleIntroComplete = () => {
-            setIsIntroDone(true);
-        };
-
-        window.addEventListener("scroll", handleScroll);
-        window.addEventListener("intro-complete", handleIntroComplete);
-
-        return () => {
-            window.removeEventListener("scroll", handleScroll);
-            window.removeEventListener("intro-complete", handleIntroComplete);
-        };
+        const onScroll = () => setIsScrolled(window.scrollY > 20);
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+        return () => window.removeEventListener("scroll", onScroll);
     }, []);
+
+    useEffect(() => {
+        if (!isOpen) return;
+        const onKey = (e: KeyboardEvent) => e.key === "Escape" && setIsOpen(false);
+        document.documentElement.style.overflow = "hidden";
+        window.addEventListener("keydown", onKey);
+        return () => {
+            document.documentElement.style.overflow = "";
+            window.removeEventListener("keydown", onKey);
+        };
+    }, [isOpen]);
 
     return (
         <>
-            <motion.header
+            <header
                 id="main-navbar"
-                initial={{ y: -100 }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
-                className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 border-b safe-top ${isScrolled
-                    ? "bg-bg-dark/80 backdrop-blur-md border-border-light py-4"
-                    : "bg-transparent border-transparent py-6"
-                    }`}
+                className={`fixed top-0 left-0 right-0 z-50 border-b safe-top transition-[background-color,border-color,padding] duration-300 ${
+                    solid
+                        ? "bg-bg-dark/85 backdrop-blur-md border-white/10 py-3"
+                        : "bg-transparent border-transparent py-5"
+                }`}
             >
                 <div className="wrapper flex items-center justify-between relative safe-x">
-
-                    {/* IZQUIERDA: Botón Hamburguesa Animado */}
-                    <motion.button
-                        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="flex flex-col gap-1.5 z-50 p-3 bg-[#023566] border border-white/20 shadow-lg group hover:bg-[#034482] transition-colors"
-                        aria-label="Menu"
-                        animate={{ rotate: isMobileMenuOpen ? 90 : 0 }}
-                        transition={{ duration: 0.4, type: "spring" }}
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="group z-50 flex flex-col gap-1.5 bg-azul-primary p-3 border border-white/20 transition-colors hover:bg-[#034482]"
+                        aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+                        aria-expanded={isOpen}
+                        aria-controls="menu-principal"
                     >
-                        <span className="w-8 h-[2px] bg-white transition-colors group-hover:bg-[#FFED00]" />
-                        <span className="w-8 h-[2px] bg-white transition-colors group-hover:bg-[#FFED00]" />
-                        <span className="w-8 h-[2px] bg-white transition-colors group-hover:bg-[#FFED00]" />
-                    </motion.button>
+                        <span className={`h-[2px] w-7 bg-white transition-transform duration-300 group-hover:bg-amarillo ${isOpen ? "translate-y-[8px] rotate-45" : ""}`} />
+                        <span className={`h-[2px] w-7 bg-white transition-opacity duration-300 group-hover:bg-amarillo ${isOpen ? "opacity-0" : ""}`} />
+                        <span className={`h-[2px] w-7 bg-white transition-transform duration-300 group-hover:bg-amarillo ${isOpen ? "-translate-y-[8px] -rotate-45" : ""}`} />
+                    </button>
 
-                    {/* CENTRO: LOGO - Solo visible si terminó el intro */}
-                    <Link href="/" className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50">
-                        <div className={`transition-opacity duration-300 ${isIntroDone ? "opacity-100" : "opacity-0"}`}>
-                            <Image
-                                src="/logo1.png"
-                                alt="Luciérnaga"
-                                width={160}
-                                height={36}
-                                className="object-contain"
-                            />
-                        </div>
+                    <Link
+                        href="/"
+                        className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-50 transition-opacity duration-500 ${introDone ? "opacity-100" : "opacity-0"}`}
+                    >
+                        <Image src="/logo1.png" alt="Luciérnaga, ir al inicio" width={150} height={36} className="h-auto w-32 md:w-[150px]" priority />
                     </Link>
 
-                    {/* DERECHA: BOTÓN 'HABLEMOS' RESTAURADO */}
-                    <a
-                        href="#contacto"
-                        className={`hidden lg:inline-flex text-xs font-bold uppercase tracking-widest border border-white/20 px-6 py-3 transition-all hover:bg-white hover:text-black ${isScrolled ? "bg-transparent" : "bg-transparent"
-                            }`}
+                    <Link
+                        href="/#contacto"
+                        className="hidden lg:inline-flex font-heading text-xs font-bold uppercase tracking-widest border border-white/20 px-6 py-3 transition-colors hover:bg-amarillo hover:border-amarillo hover:text-black"
                     >
                         Hablemos
-                    </a>
-
+                    </Link>
                 </div>
-            </motion.header>
 
-            {/* FULLSCREEN MENU OVERLAY - CORPORATE REDESIGN */}
+                {/* Progreso de lectura: la "luz" que avanza con la página */}
+                <motion.div
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-amarillo shadow-[0_0_12px_rgba(255,237,0,0.7)]"
+                    style={{ scaleX: progress }}
+                />
+            </header>
+
             <AnimatePresence>
-                {isMobileMenuOpen && (
+                {isOpen && (
                     <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-40 bg-[#023566] flex items-center justify-center p-8 lg:p-20 overflow-hidden"
+                        id="menu-principal"
+                        initial={{ clipPath: "inset(0 0 100% 0)" }}
+                        animate={{ clipPath: "inset(0 0 0% 0)" }}
+                        exit={{ clipPath: "inset(0 0 100% 0)" }}
+                        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                        className="fixed inset-0 z-40 bg-azul-primary flex items-center justify-center p-6 pt-24 lg:p-20 overflow-y-auto"
                     >
-                        {/* GRIDO DE 2 COLUMNAS (Desktop) */}
                         <div className="w-full h-full max-w-screen-2xl grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
-
-                            {/* --- COLUMNA IZQUIERDA: INFORMACIÓN Y REDES (Col 1-5) --- */}
-                            <div className="hidden lg:flex lg:col-span-5 flex-col justify-between h-full border-r border-white/10 pr-12 relative">
-
-                                {/* Top: Info extra */}
+                            <div className="hidden lg:flex lg:col-span-5 flex-col justify-between h-full border-r border-white/10 pr-12">
                                 <div className="space-y-6 pt-20">
-                                    <h4 className="text-white/50 text-sm font-bold uppercase tracking-widest">
-                                        Síguenos
-                                    </h4>
+                                    <p className="text-white/50 text-sm font-bold uppercase tracking-widest">Síguenos</p>
                                     <div className="flex gap-4">
-                                        <a href="https://www.facebook.com/luciernagacomunica" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#FFED00] hover:text-[#023566] hover:border-[#FFED00] transition-all duration-300">
-                                            <Facebook size={20} />
-                                        </a>
-                                        <a href="https://www.instagram.com/luciernagacomunica/" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#FFED00] hover:text-[#023566] hover:border-[#FFED00] transition-all duration-300">
-                                            <Instagram size={20} />
-                                        </a>
-                                        <a href="https://www.linkedin.com/in/luciernagacomunica/" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white hover:bg-[#FFED00] hover:text-[#023566] hover:border-[#FFED00] transition-all duration-300">
-                                            <Linkedin size={20} />
-                                        </a>
+                                        {socials.map((s) => {
+                                            const Icon = socialIcons[s.name];
+                                            return (
+                                                <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}
+                                                    className="w-12 h-12 rounded-full border border-white/20 flex items-center justify-center text-white transition-colors duration-300 hover:bg-amarillo hover:text-azul-primary hover:border-amarillo">
+                                                    <Icon size={20} aria-hidden="true" />
+                                                </a>
+                                            );
+                                        })}
                                     </div>
                                 </div>
-
-                                {/* Bottom: Frase Inspiradora */}
                                 <div className="pb-10">
-                                    <div className="w-12 h-1 bg-[#FFED00] mb-6"></div>
-                                    <p className="text-2xl md:text-3xl font-light text-white leading-tight">
-                                        "Iluminamos el camino hacia la <span className="font-bold text-[#FFED00]">excelencia empresarial</span> con estrategias que transforman."
+                                    <div className="w-12 h-1 bg-amarillo mb-6" />
+                                    <p className="text-3xl font-light text-white leading-tight">
+                                        &ldquo;Iluminamos el camino hacia la <span className="font-bold text-amarillo">excelencia empresarial</span> con estrategias que transforman.&rdquo;
                                     </p>
-                                    <p className="text-white/40 text-sm mt-4 font-mono">
-                                        © 2026 Luciérnaga Comunicaciones.
-                                    </p>
+                                    <p className="text-white/40 text-sm mt-4">© 2026 Luciérnaga Comunicaciones.</p>
                                 </div>
                             </div>
 
-                            {/* --- COLUMNA DERECHA: NAVEGACIÓN (Col 6-12) --- */}
-                            <div className="lg:col-span-7 flex flex-col justify-center h-full">
-                                <nav className="flex flex-col gap-4 lg:gap-2">
-                                    {navLinks.map((link, i) => ( // Filter out Contact button from list if desired, but kept for list completeness
-                                        link.href !== '#contacto' && (
-                                            <motion.a
-                                                key={link.href}
-                                                href={link.href}
-                                                onClick={() => setIsMobileMenuOpen(false)}
-                                                initial={{ x: 50, opacity: 0 }}
-                                                animate={{ x: 0, opacity: 1 }}
-                                                transition={{ delay: 0.1 + i * 0.05, type: "spring", stiffness: 100 }}
-                                                className="group flex items-center justify-between border-b border-white/10 pb-4 lg:pb-5 hover:border-[#FFED00] transition-colors"
-                                            >
-                                                <span className="text-3xl lg:text-5xl font-bold text-white group-hover:text-[#FFED00] transition-colors uppercase tracking-tight">
-                                                    {link.label}
-                                                </span>
-                                                <ArrowUpRight className="text-white/20 group-hover:text-[#FFED00] group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-300 transform" size={32} />
-                                            </motion.a>
-                                        )
-                                    ))}
-                                    {/* Contacto styled differently or at end */}
+                            <nav className="lg:col-span-7 flex flex-col justify-center" aria-label="Principal">
+                                {navLinks.map((link, i) => (
                                     <motion.a
-                                        href="#contacto"
-                                        onClick={() => setIsMobileMenuOpen(false)}
-                                        initial={{ x: 50, opacity: 0 }}
-                                        animate={{ x: 0, opacity: 1 }}
-                                        transition={{ delay: 0.5 }}
-                                        className="group flex items-center justify-between border-b border-white/10 pb-4 lg:pb-5 hover:border-[#FFED00] transition-colors"
+                                        key={link.href}
+                                        href={link.href}
+                                        onClick={() => setIsOpen(false)}
+                                        initial={{ y: 30, opacity: 0 }}
+                                        animate={{ y: 0, opacity: 1 }}
+                                        transition={{ delay: 0.15 + i * 0.04, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                                        className="group flex items-center justify-between border-b border-white/10 py-3 lg:py-3.5 transition-colors hover:border-amarillo"
                                     >
-                                        <span className="text-3xl lg:text-5xl font-bold text-white group-hover:text-[#FFED00] transition-colors uppercase tracking-tight">
-                                            Contáctanos
+                                        <span className="font-heading text-3xl lg:text-5xl font-bold uppercase tracking-tight text-white transition-colors group-hover:text-amarillo">
+                                            {link.label}
                                         </span>
-                                        <ArrowUpRight className="text-white/20 group-hover:text-[#FFED00] group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-300 transform" size={32} />
+                                        <ArrowUpRight aria-hidden="true" className="text-white/20 transition-transform duration-300 group-hover:translate-x-2 group-hover:-translate-y-2 group-hover:text-amarillo" size={30} />
                                     </motion.a>
-                                </nav>
-
-                                {/* Mobile Socials (Only Visible on Mobile) */}
-                                <div className="lg:hidden mt-12 flex gap-4 justify-center">
-                                    <a href="https://www.facebook.com/luciernagacomunica" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white"><Facebook size={18} /></a>
-                                    <a href="https://www.instagram.com/luciernagacomunica/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white"><Instagram size={18} /></a>
-                                    <a href="https://www.linkedin.com/in/luciernagacomunica/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white"><Linkedin size={18} /></a>
+                                ))}
+                                <div className="lg:hidden mt-10 flex gap-4 justify-center">
+                                    {socials.map((s) => {
+                                        const Icon = socialIcons[s.name];
+                                        return (
+                                            <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}
+                                                className="w-11 h-11 rounded-full bg-white/10 flex items-center justify-center text-white">
+                                                <Icon size={18} aria-hidden="true" />
+                                            </a>
+                                        );
+                                    })}
                                 </div>
-                            </div>
-
+                            </nav>
                         </div>
                     </motion.div>
                 )}

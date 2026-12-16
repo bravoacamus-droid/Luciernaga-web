@@ -118,7 +118,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="scroll-smooth">
+    <html lang="es" suppressHydrationWarning>
+      <head>
+        {/* Decide el intro antes de pintar: oculto si ya se vio, "pending" si se va a mostrar */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var d=document.documentElement;if(sessionStorage.getItem('introShown')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-seen');else if(location.pathname==='/')d.dataset.intro='pending'}catch(e){}",
+          }}
+        />
+      </head>
       <body
         className={`${leagueSpartan.variable} ${publicSans.variable} antialiased font-sans`}
       >

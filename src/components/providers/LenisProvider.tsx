@@ -1,51 +1,34 @@
 "use client";
 
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect } from "react";
 import Lenis from "lenis";
+import { MotionConfig } from "framer-motion";
 
-interface LenisProviderProps {
-    children: ReactNode;
-}
-
-export default function LenisProvider({ children }: LenisProviderProps) {
-    const lenisRef = useRef<Lenis | null>(null);
-
+export default function LenisProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
-        // Detect touch devices: iOS / Android phones get native momentum scroll;
-        // Lenis-style smoothing on a coarse pointer feels laggy and clashes
-        // with iOS Safari rubber-band. Wheel smoothing stays on for desktop.
-        const isTouch =
-            typeof window !== "undefined" &&
-            window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+        // Scroll suave solo con mouse en escritorio. En táctil o con
+        // "reducir movimiento" se deja el scroll nativo.
+        const isTouch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (isTouch || reduced) return;
 
-        lenisRef.current = new Lenis({
-            duration: 0.8,
+        const lenis = new Lenis({
+            duration: 0.9,
             easing: (t) => 1 - Math.pow(1 - t, 3),
-            orientation: "vertical",
-            gestureOrientation: "vertical",
             smoothWheel: true,
-            wheelMultiplier: 1.2,
-            // On touch: keep multiplier at 1 so native iOS/Android inertial
-            // scroll is preserved 1:1 (no double-momentum jank).
-            touchMultiplier: isTouch ? 1 : 1.5,
-            // Lenis touch smoothing is off by default — leave it off explicitly
-            // so iOS Safari handles its own scroll physics.
-            syncTouch: false,
+            anchors: { offset: -72 },
         });
 
-        // RAF loop optimizado
-        function raf(time: number) {
-            lenisRef.current?.raf(time);
-            requestAnimationFrame(raf);
-        }
+        let frame = requestAnimationFrame(function raf(time) {
+            lenis.raf(time);
+            frame = requestAnimationFrame(raf);
+        });
 
-        requestAnimationFrame(raf);
-
-        // Cleanup
         return () => {
-            lenisRef.current?.destroy();
+            cancelAnimationFrame(frame);
+            lenis.destroy();
         };
     }, []);
 
-    return <>{children}</>;
+    return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

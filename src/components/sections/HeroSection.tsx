@@ -1,201 +1,172 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown } from "lucide-react";
+import { useIntroDone } from "@/components/ui/IntroLoader";
+import { EASE_OUT } from "@/components/ui/Reveal";
+
+// Posiciones fijas (no aleatorias) para que servidor y cliente coincidan.
+const fireflies = [
+    { l: "8%", t: "72%", dx: "40px", dy: "-60px", tt: "11s", d: "0s" },
+    { l: "18%", t: "30%", dx: "-30px", dy: "-40px", tt: "9s", d: "1.2s" },
+    { l: "27%", t: "84%", dx: "25px", dy: "-70px", tt: "13s", d: "2.5s" },
+    { l: "38%", t: "18%", dx: "50px", dy: "30px", tt: "10s", d: "0.6s" },
+    { l: "47%", t: "62%", dx: "-45px", dy: "-35px", tt: "12s", d: "3s" },
+    { l: "58%", t: "12%", dx: "30px", dy: "50px", tt: "9.5s", d: "1.8s" },
+    { l: "66%", t: "78%", dx: "-20px", dy: "-60px", tt: "14s", d: "0.3s" },
+    { l: "74%", t: "40%", dx: "35px", dy: "-25px", tt: "10.5s", d: "2.1s" },
+    { l: "86%", t: "22%", dx: "-40px", dy: "40px", tt: "12.5s", d: "4s" },
+    { l: "92%", t: "66%", dx: "-30px", dy: "-50px", tt: "11.5s", d: "1s" },
+    { l: "52%", t: "90%", dx: "20px", dy: "-80px", tt: "15s", d: "2.8s" },
+    { l: "4%", t: "16%", dx: "45px", dy: "35px", tt: "13.5s", d: "3.6s" },
+];
+
+const headline = ["Es momento", "de liderar con", "Estrategia"];
 
 export default function HeroSection() {
-    const containerRef = useRef<HTMLElement>(null);
-    const { scrollYProgress } = useScroll({
-        target: containerRef,
-        offset: ["start start", "end end"]
-    });
+    const sectionRef = useRef<HTMLElement>(null);
+    const lightRef = useRef<HTMLDivElement>(null);
+    const ready = useIntroDone();
 
-    const [startAnimation, setStartAnimation] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
+    const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+    const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+    const textY = useTransform(scrollYProgress, [0, 1], ["0%", "-12%"]);
 
+    // Luz que sigue al cursor (solo con mouse). Se actualiza por CSS vars en un rAF.
     useEffect(() => {
-        if (typeof window !== "undefined") {
-            // Detect mobile to drop heavy filter() animations (blur is GPU-
-            // expensive on phones and causes the laggy feel the user reported).
-            setIsMobile(window.matchMedia("(max-width: 1023px)").matches);
-
-            const introShown = sessionStorage.getItem("introShown");
-            if (introShown) {
-                // Si ya se mostró antes, no animamos entrada, mostramos directo.
-                // O animamos rápido.
-                // Para consistencia con la petición "efecto de aparición", lo mantendré animado pero inmediato.
-                setStartAnimation(true);
-            }
-        }
-
-        const handleIntroComplete = () => {
-            // AUMENTADO DELAY: Esperar 800ms a que el IntroLoader (framer motion exit) termine de desvanecerse
-            // El IntroLoader tiene transition={{ duration: 0.8 }} en su salida.
-            // Empezamos la animación del Hero justo cuando el telón ha caído.
-            setTimeout(() => {
-                setStartAnimation(true);
-            }, 800);
+        const section = sectionRef.current;
+        const light = lightRef.current;
+        if (!section || !light || !window.matchMedia("(hover: hover)").matches) return;
+        let frame = 0;
+        const onMove = (e: PointerEvent) => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => {
+                const r = section.getBoundingClientRect();
+                light.style.setProperty("--x", `${e.clientX - r.left}px`);
+                light.style.setProperty("--y", `${e.clientY - r.top}px`);
+                light.style.opacity = "1";
+            });
         };
-
-        window.addEventListener("intro-complete", handleIntroComplete);
-        return () => window.removeEventListener("intro-complete", handleIntroComplete);
+        const onLeave = () => (light.style.opacity = "0");
+        section.addEventListener("pointermove", onMove);
+        section.addEventListener("pointerleave", onLeave);
+        return () => {
+            cancelAnimationFrame(frame);
+            section.removeEventListener("pointermove", onMove);
+            section.removeEventListener("pointerleave", onLeave);
+        };
     }, []);
-
-    // --- ANIMATION VALUES ---
-
-    // 1. TEXTO TRASERO ("Deja de pensar / En pequeño")
-    // Mobile: arranca un poco mas arriba (30vh) que en desktop (38vh)
-    const textBackY = useTransform(
-        scrollYProgress,
-        [0, 0.7],
-        isMobile ? ["30vh", "-50vh"] : ["38vh", "-50vh"]
-    );
-    const textBackOpacity = useTransform(scrollYProgress, [0, 0.15, 0.45], [1, 0.5, 0]);
-    // Mobile: skip blur — heavy GPU filter causes jank on phones
-    const textBackBlur = useTransform(
-        scrollYProgress,
-        [0, 0.15, 0.45],
-        isMobile
-            ? ["blur(0px)", "blur(0px)", "blur(0px)"]
-            : ["blur(0px)", "blur(6px)", "blur(14px)"]
-    );
-
-    // 2. TEXTO DELANTERO
-    const textFrontY = useTransform(scrollYProgress, [0, 0.55], ["100vh", "56vh"]);
-
-    // 3. TAGLINE
-    const taglineOpacity = useTransform(scrollYProgress, [0.4, 0.55], [0, 1]);
-    const taglineBlur = useTransform(
-        scrollYProgress,
-        [0.4, 0.55],
-        isMobile ? ["blur(0px)", "blur(0px)"] : ["blur(10px)", "blur(0px)"]
-    );
-    const taglineY = useTransform(scrollYProgress, [0.4, 0.55], ["10px", "0px"]);
-
-    // 4. BLUE GLOW
-    const blueGlowOpacity = useTransform(scrollYProgress, [0.4, 0.55], [1, 0]);
-
-    // 5. BACKGROUND RADIAL
-    const bgRadialOpacity = useTransform(scrollYProgress, [0.4, 0.55], [1, 0]);
-
 
     return (
         <section
-            ref={containerRef}
             id="inicio"
-            // lvh on mobile: stable measurement based on the *largest* viewport
-            // (URL-bar hidden state). Avoids the "section shrinks suddenly when
-            // URL bar collapses on first scroll" jump that left a black gap.
-            className="relative w-full h-[180lvh] md:h-[180vh]"
+            ref={sectionRef}
+            className="relative min-h-[100svh] overflow-hidden bg-[linear-gradient(170deg,#010b14_0%,#023566_55%,#1F3FEA_130%)]"
         >
+            {/* Luz del cursor */}
             <div
-                // Inner stage uses lvh too so the fixed div always covers the
-                // whole physical viewport — no black strip at the bottom when
-                // mobile URL bar hides during scroll.
-                className="fixed top-0 left-0 h-[100lvh] md:h-screen w-full flex flex-col items-center justify-center overflow-hidden z-0"
-                style={{
-                    background: 'linear-gradient(180deg, #010b14 0%, #023566 50%, #1F3FEA 100%)'
-                }}
-            >
+                ref={lightRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500"
+                style={{ background: "radial-gradient(420px circle at var(--x, 50%) var(--y, 50%), rgba(255,237,0,0.13), transparent 65%)" }}
+            />
 
-                {/* --- LAYER 0: Background Radial --- */}
-                <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={startAnimation ? { opacity: 1 } : {}}
-                    transition={{ duration: 1.5 }}
-                    style={{ opacity: bgRadialOpacity }}
-                    className="absolute inset-0 z-0 pointer-events-none"
-                >
-                    <div
-                        className="w-full h-full"
-                        style={{
-                            background: 'radial-gradient(ellipse at 50% 45%, rgba(31,63,234,0.5) 0%, rgba(2,53,102,0.3) 40%, transparent 70%)'
-                        }}
+            {/* Luciérnagas */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                {fireflies.map((f, i) => (
+                    <span
+                        key={i}
+                        className="firefly"
+                        style={{ left: f.l, top: f.t, ["--dx" as string]: f.dx, ["--dy" as string]: f.dy, ["--t" as string]: f.tt, ["--d" as string]: f.d }}
                     />
+                ))}
+            </div>
+
+            <div className="wrapper relative grid min-h-[100svh] grid-cols-1 items-end gap-10 pt-32 pb-14 lg:grid-cols-12 lg:items-center lg:pt-36 lg:pb-20">
+                <motion.div style={{ y: textY }} className="relative z-10 lg:col-span-7">
+                    {/* "Deja de pensar en pequeño": se tacha "en pequeño" */}
+                    <motion.p
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={ready ? { opacity: 1, y: 0 } : {}}
+                        transition={{ duration: 0.7, ease: EASE_OUT }}
+                        className="mb-6 font-heading text-lg md:text-2xl font-bold uppercase tracking-wide text-white/55"
+                    >
+                        Deja de pensar{" "}
+                        <span className="relative inline-block">
+                            en pequeño
+                            <motion.span
+                                aria-hidden="true"
+                                className="absolute left-0 right-0 top-1/2 h-[3px] origin-left bg-magenta"
+                                initial={{ scaleX: 0 }}
+                                animate={ready ? { scaleX: 1 } : {}}
+                                transition={{ duration: 0.6, delay: 0.9, ease: EASE_OUT }}
+                            />
+                        </span>
+                    </motion.p>
+
+                    <h1 className="font-heading text-[clamp(2.75rem,5.9vw,6rem)] font-extrabold uppercase leading-[0.9] tracking-tight">
+                        {headline.map((line, i) => (
+                            <span key={line} className="block overflow-hidden pb-[0.06em]">
+                                <motion.span
+                                    className={`block ${i === 2 ? "text-glow" : "text-white"}`}
+                                    initial={{ y: "105%" }}
+                                    animate={ready ? { y: "0%" } : {}}
+                                    transition={{ duration: 1, delay: 0.15 + i * 0.12, ease: EASE_OUT }}
+                                >
+                                    {line}
+                                </motion.span>
+                            </span>
+                        ))}
+                    </h1>
+
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={ready ? { opacity: 1, y: 0 } : {}}
+                        transition={{ duration: 0.8, delay: 0.7, ease: EASE_OUT }}
+                    >
+                        <p className="mt-8 max-w-xl text-base md:text-lg leading-relaxed text-white/75">
+                            Diseñamos la arquitectura de influencia para el top 1% de líderes que exigen resultados medibles donde la comunicación convencional se detiene.
+                        </p>
+                        <div className="mt-10 flex flex-wrap gap-4">
+                            <a href="#contacto" className="btn-primary">Comenzar Proyecto</a>
+                            <a href="#servicios" className="btn-outline">Ver servicios</a>
+                        </div>
+                    </motion.div>
                 </motion.div>
 
-                {/* --- LAYER 1: TEXTO TRASERO --- */}
-                <motion.h2
-                    style={{
-                        y: textBackY,
-                        opacity: textBackOpacity,
-                        filter: textBackBlur
-                    }}
-                    className="absolute w-full text-center font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-white/60 z-10 tracking-tighter px-4"
+                <motion.figure
+                    style={{ y: photoY }}
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={ready ? { opacity: 1, scale: 1 } : {}}
+                    transition={{ duration: 1.2, delay: 0.3, ease: EASE_OUT }}
+                    className="relative mx-auto w-[70%] max-w-[440px] lg:col-span-5 lg:w-full"
                 >
-                    {/* ENTRADA ESCALONADA */}
-                    <motion.span
-                        initial={{ opacity: 0, y: 50 }}
-                        animate={startAnimation ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 1.0, ease: "easeOut", delay: 0.1 }} // Starts almost immediately after startAnimation triggers (800ms global delay)
-                        className="block text-[8vw] md:text-[5vw] leading-[1] uppercase whitespace-normal md:whitespace-nowrap"
-                    >
-                        Deja de pensar
-                    </motion.span>
-                    <motion.span
-                        initial={{ opacity: 0, y: 50 }}
-                        animate={startAnimation ? { opacity: 1, y: 0 } : {}}
-                        transition={{ duration: 1.0, ease: "easeOut", delay: 0.3 }}
-                        className="block text-[8vw] md:text-[5vw] leading-[1] uppercase whitespace-normal md:whitespace-nowrap"
-                    >
-                        En pequeño
-                    </motion.span>
-                </motion.h2>
-
-                {/* --- LAYER 2: CEO IMAGE --- */}
-                <div className="relative z-20 w-auto h-[50vh] md:h-[65vh] max-h-[900px] aspect-[3/4] flex items-end -mt-6 md:-mt-10">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={startAnimation ? { opacity: 1, scale: 1 } : {}}
-                        transition={{ duration: 1.5, ease: "easeOut" }}
-                        style={{ opacity: blueGlowOpacity }}
-                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[80%] bg-[#1F3FEA]/30 blur-[80px] md:blur-[100px] rounded-full"
-                    />
-
-                    <motion.div
-                        initial={{ opacity: 0, y: 100, scale: 0.95 }}
-                        animate={startAnimation ? { opacity: 1, y: 0, scale: 1 } : {}}
-                        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-                        className="relative w-full h-full"
-                    >
+                    <div aria-hidden="true" className="absolute -inset-10 rounded-full bg-amarillo/25 blur-[90px]" />
+                    <div className="relative aspect-[3/4] overflow-hidden border border-white/15">
                         <Image
                             src="/images/ceo.webp"
-                            alt="CEO Luciernaga"
+                            alt="Biluz Fernández, Founder & CEO de Luciérnaga"
                             fill
-                            className="object-contain drop-shadow-2xl"
                             priority
+                            sizes="(max-width: 1024px) 70vw, 440px"
+                            className="object-cover grayscale"
                         />
-                    </motion.div>
-                </div>
-
-                {/* --- LAYER 3: TEXTO DELANTERO --- */}
-                <motion.h2
-                    style={{ y: textFrontY }}
-                    className="absolute top-0 w-full text-center font-bold text-white uppercase tracking-tighter leading-[1] drop-shadow-xl z-30 pointer-events-none px-4"
-                >
-                    <span className="block text-[7vw] md:text-[4.5vw]">Es momento</span>
-                    <span className="block text-[7vw] md:text-[4.5vw]">De liderar con</span>
-                    <span className="block text-[7vw] md:text-[4.5vw] text-amarillo">Estrategia</span>
-                </motion.h2>
-
-                {/* --- LAYER 4: TAGLINE --- */}
-                <motion.p
-                    style={{
-                        opacity: taglineOpacity,
-                        filter: taglineBlur,
-                        y: taglineY
-                    }}
-                    className="absolute top-0 w-full text-center text-white uppercase tracking-[0.15em] z-30 pointer-events-none px-6 md:px-20"
-                >
-                    <span
-                        className="block mt-[calc(70vh+5vw)] md:mt-[calc(56vh+15vw)] text-[clamp(0.75rem,2.5vw,0.95rem)] md:text-[1vw] font-medium leading-relaxed max-w-md md:max-w-none mx-auto"
-                    >
-                        Diseñamos la arquitectura de influencia para el top 1% de líderes que exigen resultados medibles donde la comunicación convencional se detiene.
-                    </span>
-                </motion.p>
-
+                    </div>
+                    <figcaption className="absolute -bottom-4 -left-4 bg-amarillo px-4 py-2 font-heading text-sm font-bold uppercase tracking-wide text-black">
+                        Biluz Fernández · Founder & CEO
+                    </figcaption>
+                </motion.figure>
             </div>
+
+            <a
+                href="#nosotros"
+                aria-label="Bajar a Nosotros"
+                className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-white/50 transition-colors hover:text-amarillo lg:block"
+            >
+                <ArrowDown className="animate-bounce" size={22} aria-hidden="true" />
+            </a>
         </section>
     );
 }

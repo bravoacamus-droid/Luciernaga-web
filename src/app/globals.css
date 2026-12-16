@@ -1,26 +1,20 @@
 @import "tailwindcss";
 
 /* ================================
-   LUCIÉRNAGA - REFINED DESIGN SYSTEM
-   Editorial Tech + Minimalismo Corporativo
+   LUCIÉRNAGA - DESIGN SYSTEM
+   Paleta y tipografía originales de la marca.
    ================================ */
 
-
 :root {
-  /* === PALETA DE COLORES REFINADA === */
-  /* Fondo Base: Azul Profundo muy oscuro, casi negro, para elegancia */
+  /* Fondo base */
   --bg-dark: #010b14;
   --bg-card: #041424;
 
-  /* Colores de Marca */
+  /* Colores de marca */
   --azul-primary: #023566;
-  /* Azul Corporativo */
   --azul-electric: #1F3FEA;
-  /* Acento Digital */
   --magenta: #F33869;
-  /* Acento Disruptivo */
   --amarillo: #FFED00;
-  /* La "Luz" - Solo para destacar */
 
   /* Neutros */
   --white: #FFFFFF;
@@ -29,7 +23,6 @@
   --border-dim: rgba(255, 255, 255, 0.08);
   --border-light: rgba(255, 255, 255, 0.15);
 
-  /* Espaciado y Layout */
   --container-width: 1440px;
   --header-height: 80px;
 }
@@ -47,18 +40,15 @@
   --font-body: var(--font-body), sans-serif;
 }
 
-/* === RESET & BASE === */
+/* === BASE === */
 html {
   background-color: var(--bg-dark);
   color: var(--text-primary);
-  /* Prevent iOS Safari font auto-scaling on orientation change */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* Stop iOS rubber-band white flash on overscroll */
   overscroll-behavior-y: none;
 }
 
-/* OPTIMIZATION: Disable native smooth scroll when using Lenis */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -66,10 +56,6 @@ html.lenis body {
 
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
 }
 
 .lenis.lenis-stopped {
@@ -82,39 +68,35 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  /* Stop double-tap zoom on iOS, kill the gray tap flash */
   -webkit-tap-highlight-color: transparent;
-  -webkit-touch-callout: none;
-  /* Avoid pull-to-refresh on Android Chrome / Safari iOS */
-  overscroll-behavior-y: none;
-  /* Typography Optimization */
 }
 
-/* iOS Safari: prevent input zoom on focus (must be >=16px) */
+/* Las anclas no quedan tapadas por el navbar fijo */
+section[id] {
+  scroll-margin-top: 72px;
+}
+
 input,
 textarea,
 select {
   font-size: max(16px, 1rem);
-  /* Restore tap highlight transparency on form fields */
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* Force buttons/links to be properly tappable on iOS */
 button,
 a {
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
 
-/* Honor iPhone safe areas (notch, home indicator) on fixed/sticky elements */
+/* Foco visible para teclado, en el amarillo de la marca */
+:focus-visible {
+  outline: 2px solid var(--amarillo);
+  outline-offset: 3px;
+}
+
 @supports (padding: max(0px)) {
   .safe-top {
     padding-top: env(safe-area-inset-top);
-  }
-
-  .safe-bottom {
-    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .safe-x {
@@ -123,135 +105,126 @@ a {
   }
 }
 
-/* === OPTIMIZACIONES DE RENDIMIENTO === */
-.optimize-gpu {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  will-change: transform, opacity;
-}
-
-/* Noise optimized - Lightweight SVG data URI */
+/* Textura de ruido, estática */
 .noise-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
+  inset: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.04;
+  opacity: 0.035;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 250 250' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
+/* === TIPOGRAFÍA (en la capa base para que las clases de Tailwind la puedan ajustar) === */
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    font-family: var(--font-heading);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
 
-/* === TIPOGRAFÍA === */
-h1,
-h2,
-h3,
-h4,
-h5 {
-  font-family: var(--font-heading);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: var(--white);
+  h2 {
+    font-size: clamp(2.25rem, 4.6vw, 4.25rem);
+    font-weight: 700;
+  }
+
+  p {
+    color: var(--text-secondary);
+  }
 }
 
-h1 {
-  font-size: clamp(3.5rem, 6vw, 5.5rem);
-  font-weight: 700;
-}
+/* === COMPONENTES (en capa para que las utilidades de Tailwind tengan prioridad) === */
+@layer components {
+  /* === BOTONES === */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background-color: var(--amarillo);
+    color: #000;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 1rem 2.25rem;
+    font-size: 0.85rem;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+  }
 
-h2 {
-  font-size: clamp(2.5rem, 4vw, 3.5rem);
-  font-weight: 600;
-}
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px -6px rgba(255, 237, 0, 0.45);
+  }
 
-h3 {
-  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
-  font-weight: 500;
-}
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background: transparent;
+    border: 1px solid var(--border-light);
+    color: var(--white);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 1rem 2.25rem;
+    font-size: 0.85rem;
+    transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+  }
 
-p {
-  color: var(--text-secondary);
-  font-size: 1.05rem;
-}
+  .btn-outline:hover {
+    border-color: var(--amarillo);
+    color: var(--amarillo);
+    background: rgba(255, 237, 0, 0.05);
+  }
 
-/* === COMPONENTES UI === */
+  .text-glow {
+    color: var(--amarillo);
+    text-shadow: 0 0 28px rgba(255, 237, 0, 0.35);
+  }
 
-/* Botón Primario: Sólido, Recto, Impactante */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--amarillo);
-  color: #000;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 1rem 2.5rem;
-  border: none;
-  font-size: 0.9rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  position: relative;
-  overflow: hidden;
-}
+  /* === LAYOUT === */
+  .wrapper {
+    max-width: var(--container-width);
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
 
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px -5px rgba(255, 237, 0, 0.3);
-}
+  .section-spacing {
+    padding-top: 7.5rem;
+    padding-bottom: 7.5rem;
+  }
 
-/* Botón Outline: Sutil, Elegante */
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: 1px solid var(--border-light);
-  color: var(--white);
-  font-family: var(--font-heading);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 1rem 2.5rem;
-  font-size: 0.9rem;
-  transition: all 0.3s ease;
-}
+  @media (max-width: 640px) {
+    .wrapper {
+      padding-left: 1.25rem;
+      padding-right: 1.25rem;
+    }
 
-.btn-outline:hover {
-  border-color: var(--amarillo);
-  color: var(--amarillo);
-  background: rgba(255, 237, 0, 0.05);
-}
+    .section-spacing {
+      padding-top: 4.5rem;
+      padding-bottom: 4.5rem;
+    }
 
-/* Grid & Cards */
-.bento-grid {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.card-panel {
-  background: var(--bg-card);
-  border: 1px solid var(--border-dim);
-  padding: 2rem;
-  transition: border-color 0.3s ease;
-  position: relative;
-}
-
-.card-panel:hover {
-  border-color: var(--border-light);
-}
-
-/* Utility: Text Highlight */
-.text-glow {
-  color: var(--amarillo);
-  text-shadow: 0 0 20px rgba(255, 237, 0, 0.25);
+    .btn-primary,
+    .btn-outline {
+      padding: 0.9rem 1.6rem;
+      font-size: 0.8rem;
+    }
+  }
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -262,174 +235,89 @@ p {
   background: #334;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: #556;
+.no-scrollbar {
+  scrollbar-width: none;
 }
 
-/* Utilitarios de Layout */
-.wrapper {
-  max-width: var(--container-width);
-  margin: 0 auto;
-  padding: 0 2rem;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
-.section-spacing {
-  padding-top: 8rem;
-  padding-bottom: 8rem;
+/* === EFECTOS: LUCIÉRNAGAS === */
+@keyframes firefly {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.15; }
+  25% { opacity: 0.9; }
+  50% { transform: translate3d(var(--dx, 30px), var(--dy, -40px), 0); opacity: 0.35; }
+  75% { opacity: 1; }
 }
 
-/* ================================================================
-   MOBILE / iOS SAFARI / SMALL VIEWPORT RESPONSIVE FIXES
-   These rules ONLY apply at small viewports or to touch devices.
-   They do NOT modify the desktop view.
-   ================================================================ */
-
-/* Tighten typography clamp on phones so big headings never overflow */
-@media (max-width: 640px) {
-  h1 {
-    font-size: clamp(2.25rem, 9vw, 3.5rem);
-  }
-
-  h2 {
-    font-size: clamp(1.75rem, 7vw, 2.75rem);
-  }
-
-  h3 {
-    font-size: clamp(1.25rem, 5vw, 2rem);
-  }
-
-  p {
-    font-size: 1rem;
-  }
-
-  .wrapper {
-    padding-left: 1rem;
-    padding-right: 1rem;
-  }
-
-  .section-spacing {
-    padding-top: 4.5rem;
-    padding-bottom: 4.5rem;
-  }
-
-  /* Buttons: less squishy on small screens */
-  .btn-primary,
-  .btn-outline {
-    padding: 0.875rem 1.75rem;
-    font-size: 0.8rem;
-  }
+.firefly {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--amarillo);
+  box-shadow: 0 0 10px 3px rgba(255, 237, 0, 0.55);
+  animation: firefly var(--t, 9s) ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+  will-change: transform, opacity;
 }
 
-/* Touch devices: kill hover-only states and CustomCursor leftovers,
-   force the "default" visual state to be the "hovered" content state
-   for the few sections that hide info behind hover. */
-@media (hover: none) and (pointer: coarse) {
+/* === EFECTOS: MARQUEE DE LOGOS === */
+@keyframes marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
 
-  /* MetodoSection: phases reveal text on hover. On touch, expand by default. */
-  #metodologia .group .max-h-0.opacity-0 {
-    max-height: 500px !important;
-    opacity: 1 !important;
-    transform: none !important;
-    margin-top: 1.5rem !important;
-  }
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--t, 50s) linear infinite;
+}
 
-  /* AboutSection / cards: drop the heavy hover transforms that don't make
-     sense on touch (the offset shadow frames stay, just no extra slide). */
-  #nosotros .group:hover .group-hover\:-translate-x-1 {
-    transform: none;
-  }
+.marquee-track.reverse {
+  animation-direction: reverse;
+}
 
-  /* ServiciosSection: don't hide the description block on touch */
-  #servicios .group\/list:hover .group-hover\/list\:opacity-40 {
-    opacity: 1 !important;
-  }
+.marquee[data-paused="true"] .marquee-track,
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
 
-  /* EquipoSection: bio popup needs a tap target on touch — keep visible
-     close to the card so users can read without hover */
-  #equipo .group .group-hover\:opacity-100.group-hover\:translate-y-0 {
-    transition: opacity 0.4s ease, transform 0.4s ease;
+/* Intro: no se muestra si ya se vio o con movimiento reducido */
+html.intro-seen .intro-overlay {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay {
+    display: none;
   }
 }
 
-/* Safari (mac & iOS) specific: backdrop-filter + 3D transforms can
-   cause flicker on the deep-blue cards. Force GPU compositing. */
-@supports (-webkit-touch-callout: none) {
-
-  .backdrop-blur-xl,
-  .backdrop-blur-md,
-  .backdrop-blur-sm,
-  .backdrop-blur-2xl {
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
+/* === MOVIMIENTO REDUCIDO === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 
-  /* iOS Safari treats 100vh as the largest viewport (incl. toolbar).
-     Use small/dynamic viewport height for the hero / pinned sections
-     to prevent layout shift when the URL bar collapses. */
-  .ios-vh-fix {
-    height: 100svh;
-    min-height: 100svh;
-  }
-}
-
-/* Phones: rein in massive vw-based typography and stuck horizontal layouts */
-@media (max-width: 768px) {
-
-  /* HeroSection text-back / text-front: cap at usable phone size */
-  #inicio h2 span {
-    line-height: 1.05;
+  .firefly {
+    display: none;
   }
 
-  /* ProyectosSection overlays: shorten heading line-height & padding */
-  #proyectos h2 {
-    line-height: 1.05;
-  }
-
-  /* ContactoSection: form padding and skew break on phones */
-  #contacto .-skew-x-3 {
-    transform: skewX(0deg) !important;
-  }
-
-  #contacto .skew-x-3 {
-    transform: skewX(0deg) !important;
-  }
-
-}
-
-/* iPad-ish / sm tablets: keep the desktop fan but clamp paddings */
-@media (min-width: 640px) and (max-width: 1024px) {
-
-  #equipo .col-span-4,
-  #equipo .col-span-3,
-  #equipo .col-span-5 {
-    /* The CTA grid is rigid 12-col — let it breathe on tablet */
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
+  .marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+    justify-content: center;
   }
 }
 
-/* Mac Safari & iOS: prevent flash-of-overflowing-skewed-content on
-   scrollable containers with skewX */
-.skew-x-\[-12deg\],
-.skew-x-\[-10deg\],
-.skew-x-\[-8deg\],
-.skew-x-\[-6deg\],
-.skew-x-\[-3deg\] {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-
-/* Long-press image / link callout off (iOS) */
 img,
 video {
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
-  user-select: none;
-}
-
-/* Inputs/textareas remain selectable */
-input,
-textarea {
-  user-select: text;
-  -webkit-user-select: text;
 }
