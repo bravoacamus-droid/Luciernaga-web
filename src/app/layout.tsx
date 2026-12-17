@@ -4,6 +4,7 @@ import "./globals.css";
 import LenisProvider from "@/components/providers/LenisProvider";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import VolverArriba from "@/components/ui/VolverArriba";
 
 const leagueSpartan = League_Spartan({
   variable: "--font-heading",
@@ -131,10 +132,17 @@ export default function RootLayout({
       <body
         className={`${leagueSpartan.variable} ${publicSans.variable} antialiased font-sans`}
       >
+        <a
+          href="#inicio"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:bg-amarillo focus:px-5 focus:py-3 focus:font-heading focus:text-sm focus:font-bold focus:text-azul-primary"
+        >
+          Saltar al contenido
+        </a>
         <LenisProvider>
           <Navbar />
           <main>{children}</main>
           <Footer />
+          <VolverArriba />
         </LenisProvider>
       </body>
     </html>

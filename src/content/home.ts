@@ -101,7 +101,7 @@ export const webProjects = [
     {
         title: "Mandrágora Consultores",
         url: "https://mandragoraconsultores.com",
-        media: "/media/web-mandragora",
+        media: "/media/web-mandragora-v2",
         category: "Consultoría Ambiental",
         longDesc: "Diseño y desarrollo de portal corporativo escalable. Estructuración de arquitectura de información para servicios complejos de ingeniería y sostenibilidad.",
     },

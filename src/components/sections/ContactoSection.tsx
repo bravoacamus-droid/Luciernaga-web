@@ -1,34 +1,36 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Check, X } from "lucide-react";
 import { contact, socials } from "@/content/site";
 import Reveal, { EASE_OUT } from "@/components/ui/Reveal";
+import PrefijoPais from "@/components/ui/PrefijoPais";
 
-const countries = [
-    { code: "+51", name: "Perú" },
-    { code: "+54", name: "Argentina" },
-    { code: "+591", name: "Bolivia" },
-    { code: "+55", name: "Brasil" },
-    { code: "+56", name: "Chile" },
-    { code: "+57", name: "Colombia" },
-    { code: "+593", name: "Ecuador" },
-    { code: "+52", name: "México" },
-    { code: "+595", name: "Paraguay" },
-    { code: "+598", name: "Uruguay" },
-    { code: "+58", name: "Venezuela" },
-    { code: "+34", name: "España" },
-];
-
-const fieldBase = "border-b border-white/25 bg-transparent py-3 text-white placeholder:text-white/35 outline-none transition-colors focus:border-amarillo";
+const fieldBase =
+    "border border-white/15 bg-white/[0.06] px-4 py-3.5 text-white placeholder:text-white/50 outline-none transition-[border-color,background-color,box-shadow] duration-300 hover:border-white/30 focus:border-amarillo focus:bg-white/[0.09] focus:shadow-[0_0_0_4px_rgba(255,237,0,0.12)]";
 const field = `w-full ${fieldBase}`;
-const label = "text-xs font-bold uppercase tracking-[0.16em] text-white/55";
+const label = "mb-2 block text-[11px] font-bold uppercase tracking-[0.16em] text-white/60";
 
 export default function ContactoSection() {
     const dialogRef = useRef<HTMLDialogElement>(null);
+    const mensajeRef = useRef<HTMLTextAreaElement>(null);
     const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
     const [accepted, setAccepted] = useState(false);
+
+    // Los botones "Quiero inscribirme" de Cursos dejan el mensaje ya escrito
+    useEffect(() => {
+        const onClick = (e: MouseEvent) => {
+            const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-curso]");
+            if (!a) return;
+            setStatus("idle");
+            requestAnimationFrame(() => {
+                if (mensajeRef.current) mensajeRef.current.value = `Hola, quiero inscribirme en «${a.dataset.curso}». ¿Me pueden dar más información?`;
+            });
+        };
+        document.addEventListener("click", onClick);
+        return () => document.removeEventListener("click", onClick);
+    }, []);
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -42,14 +44,14 @@ export default function ContactoSection() {
     };
 
     return (
-        <section id="contacto" className="bg-azul-primary section-spacing">
+        <section id="contacto" className="fondo-fijo fondo-noche section-spacing">
             <div className="wrapper grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
-                <Reveal className="lg:col-span-5">
+                <Reveal className="lg:col-span-5 xl:col-span-4">
                     <p className="flex items-center gap-3 font-heading text-xs font-bold uppercase tracking-[0.2em] text-white/60">
                         <span aria-hidden="true" className="h-px w-8 bg-amarillo" />
                         Contacto
                     </p>
-                    <h2 className="mt-6 text-[clamp(2.2rem,4vw,3.5rem)] font-bold leading-[1.05] text-white">Empecemos tu proyecto.</h2>
+                    <h2 className="mt-6 text-[clamp(2rem,3.6vw,3.25rem)] font-bold leading-[1.08] text-white">Empecemos tu proyecto.</h2>
                     <p className="mt-5 max-w-md text-lg text-white/70">Cuéntanos tu desafío. Nosotros ponemos la estrategia, el diseño y la tecnología.</p>
 
                     <dl className="mt-12 space-y-6 border-t border-white/15 pt-8">
@@ -74,7 +76,12 @@ export default function ContactoSection() {
                     </dl>
                 </Reveal>
 
-                <Reveal delay={0.1} className="lg:col-span-6 lg:col-start-7">
+                <Reveal delay={0.1} className="relative border border-white/12 bg-white/[0.04] p-6 shadow-[0_40px_80px_-50px_rgba(0,0,0,0.6)] backdrop-blur-sm md:p-10 lg:col-span-7 lg:col-start-6 xl:col-span-7 xl:col-start-6">
+                    <span aria-hidden="true" className="absolute inset-x-0 -top-px h-[2px] bg-amarillo" />
+                    {/* Aviso persistente para lectores de pantalla */}
+                    <p role="status" aria-live="polite" className="sr-only">
+                        {status === "sending" ? "Enviando mensaje" : status === "sent" ? "Mensaje enviado" : ""}
+                    </p>
                     <AnimatePresence mode="wait" initial={false}>
                         {status === "sent" ? (
                             <motion.div
@@ -83,32 +90,29 @@ export default function ContactoSection() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0 }}
                                 transition={{ duration: 0.5, ease: EASE_OUT }}
-                                className="flex min-h-[380px] flex-col items-start justify-center"
-                                role="status"
+                                className="flex min-h-[540px] flex-col items-start justify-center"
                             >
                                 <span className="flex h-14 w-14 items-center justify-center rounded-full bg-amarillo text-black">
                                     <Check size={26} aria-hidden="true" />
                                 </span>
-                                <p className="mt-6 font-heading text-3xl font-bold text-white">¡Mensaje Enviado!</p>
+                                <p tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })} className="mt-6 font-heading text-3xl font-bold text-white outline-none">
+                                    ¡Mensaje Enviado!
+                                </p>
                                 <button type="button" onClick={() => setStatus("idle")} className="mt-4 text-sm font-semibold text-amarillo underline-offset-4 hover:underline">
                                     Enviar otro mensaje
                                 </button>
                             </motion.div>
                         ) : (
-                            <motion.form key="form" onSubmit={handleSubmit} exit={{ opacity: 0 }} className="space-y-8">
+                            <motion.form key="form" onSubmit={handleSubmit} exit={{ opacity: 0 }} className="space-y-6">
                                 <div>
                                     <label htmlFor="c-nombre" className={label}>Nombre *</label>
                                     <input id="c-nombre" name="nombre" required maxLength={50} autoComplete="name" placeholder="Tu nombre completo" className={field} />
                                 </div>
-                                <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+                                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                                     <div>
                                         <label htmlFor="c-celular" className={label}>Celular *</label>
-                                        <div className="flex gap-3">
-                                            <select aria-label="Código de país" name="prefijo" defaultValue="+51" className={`${fieldBase} w-[5.5rem] shrink-0 [&>option]:text-black`}>
-                                                {countries.map((c) => (
-                                                    <option key={c.code} value={c.code}>{c.code} {c.name}</option>
-                                                ))}
-                                            </select>
+                                        <div className="flex gap-2">
+                                            <PrefijoPais name="prefijo" className="w-[7.25rem] shrink-0" />
                                             <input id="c-celular" name="celular" type="tel" required inputMode="numeric" pattern="[0-9 ]{6,15}" maxLength={15} autoComplete="tel-national" placeholder="999 999 999" className={`${fieldBase} min-w-0 flex-1`} />
                                         </div>
                                     </div>
@@ -119,10 +123,20 @@ export default function ContactoSection() {
                                 </div>
                                 <div>
                                     <label htmlFor="c-mensaje" className={label}>Mensaje</label>
-                                    <textarea id="c-mensaje" name="mensaje" rows={4} maxLength={500} placeholder="Cuéntanos sobre tu proyecto..." className={`${field} resize-none`} />
+                                    <textarea ref={mensajeRef} id="c-mensaje" name="mensaje" rows={4} maxLength={500} placeholder="Cuéntanos sobre tu proyecto..." className={`${field} resize-none`} />
                                 </div>
                                 <div className="flex items-start gap-3">
-                                    <input id="c-privacidad" type="checkbox" required checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-[#FFED00]" />
+                                    <span className="relative mt-0.5 flex h-5 w-5 shrink-0">
+                                        <input
+                                            id="c-privacidad"
+                                            type="checkbox"
+                                            required
+                                            checked={accepted}
+                                            onChange={(e) => setAccepted(e.target.checked)}
+                                            className="peer h-5 w-5 cursor-pointer appearance-none border border-white/40 bg-white/[0.06] transition-colors checked:border-amarillo checked:bg-amarillo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amarillo"
+                                        />
+                                        <Check size={14} strokeWidth={3} aria-hidden="true" className="pointer-events-none absolute left-[3px] top-[3px] scale-50 text-azul-primary opacity-0 transition-[opacity,scale] duration-200 peer-checked:scale-100 peer-checked:opacity-100" />
+                                    </span>
                                     <label htmlFor="c-privacidad" className="text-sm text-white/70">
                                         He leído y acepto la{" "}
                                         <button type="button" onClick={() => dialogRef.current?.showModal()} className="font-semibold text-white underline underline-offset-4 hover:text-amarillo">
@@ -131,7 +145,7 @@ export default function ContactoSection() {
                                         .
                                     </label>
                                 </div>
-                                <button type="submit" disabled={status === "sending"} className="btn-primary group disabled:cursor-wait disabled:opacity-80">
+                                <button type="submit" disabled={status === "sending"} className="btn-primary group w-full justify-between py-5 disabled:cursor-wait disabled:opacity-80">
                                     {status === "sending" ? "Enviando..." : "Enviar Solicitud"}
                                     <ArrowRight size={17} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
                                 </button>
@@ -150,7 +164,7 @@ export default function ContactoSection() {
                 <div className="p-8">
                     <div className="flex items-start justify-between gap-4">
                         <h3 id="privacidad-titulo" className="text-2xl font-bold text-azul-primary">Política de Privacidad</h3>
-                        <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Cerrar" className="text-azul-primary/60 hover:text-azul-primary">
+                        <button type="button" onClick={() => dialogRef.current?.close()} aria-label="Cerrar" className="-m-2.5 flex h-11 w-11 shrink-0 items-center justify-center text-azul-primary/70 hover:text-azul-primary">
                             <X aria-hidden="true" />
                         </button>
                     </div>

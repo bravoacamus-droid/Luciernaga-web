@@ -1,117 +1,111 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Plus } from "lucide-react";
-import { services, webProjects } from "@/content/home";
-import Reveal, { EASE_OUT } from "@/components/ui/Reveal";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { services } from "@/content/home";
+import Reveal from "@/components/ui/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
+import CasosAlternos from "./CasosAlternos";
 
-function ServiceRow({ service, open, onToggle }: { service: (typeof services)[number]; open: boolean; onToggle: () => void }) {
-    const panelId = `servicio-${service.id}`;
+type Servicio = (typeof services)[number];
+type Entregable = Servicio["items"][number];
+
+// Tarjeta de entregable: se descubre con un barrido de cortina atado al
+// scroll, alternando desde la izquierda y desde la derecha.
+function Entregable({ item, num, i, total }: { item: Entregable; num: string; i: number; total: number }) {
+    const ref = useRef<HTMLLIElement>(null);
+    const reduced = useReducedMotion();
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start 95%", "start 62%"] });
+    const desdeIzq = i % 2 === 0;
+    const corte = useTransform(scrollYProgress, [0, 1], [100, 0]);
+    // Al terminar se quita el recorte para que la sombra de la tarjeta se vea completa
+    const clipPath = useTransform(corte, (c) => (reduced || c < 0.5 ? "none" : desdeIzq ? `inset(0 ${c}% 0 0)` : `inset(0 0 0 ${c}%)`));
+    const y = useTransform(scrollYProgress, [0.3, 1], reduced ? [0, 0] : [16, 0]);
+    const opacity = useTransform(scrollYProgress, [0.3, 1], reduced ? [1, 1] : [0, 1]);
+    // Si el número de tarjetas es impar, la última ocupa todo el ancho
+    const ancha = total % 2 === 1 && i === total - 1;
+
     return (
-        <li className="border-b border-azul-primary/10">
-            <h3>
-                <button
-                    type="button"
-                    onClick={onToggle}
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    className="group grid w-full grid-cols-[3rem_1fr_auto] items-start gap-4 py-7 text-left md:grid-cols-[5rem_1fr_1.2fr_auto] md:gap-8"
-                >
-                    <span className="pt-1 font-heading text-sm font-bold text-azul-primary/40">{service.id}</span>
-                    <span className="font-heading text-2xl font-bold text-azul-primary transition-colors group-hover:text-azul-electric md:text-3xl">{service.title}</span>
-                    <span className="hidden pt-1 text-[15px] leading-relaxed text-azul-primary/65 md:block">{service.description}</span>
-                    <span
-                        aria-hidden="true"
-                        className={`mt-1 flex h-9 w-9 items-center justify-center border border-azul-primary/20 text-azul-primary transition-[transform,background-color,color] duration-300 group-hover:border-azul-primary ${open ? "rotate-45 bg-azul-primary text-white" : ""}`}
-                    >
-                        <Plus size={16} />
+        <li ref={ref} className={ancha ? "sm:col-span-2" : ""}>
+            <motion.article
+                style={{ clipPath }}
+                className="group relative h-full border border-azul-primary/10 bg-white/80 p-6 shadow-[0_18px_40px_-34px_rgba(2,53,102,0.5)] transition-[border-color,translate,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:border-azul-primary/25 hover:shadow-[0_26px_50px_-30px_rgba(2,53,102,0.55)] md:p-7"
+            >
+                <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -top-px h-[2px] origin-left scale-x-0 bg-amarillo transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-x-100"
+                />
+                <motion.div style={{ y, opacity }}>
+                    <span className="inline-flex border border-azul-primary/15 px-2 py-0.5 font-heading text-[11px] font-bold tracking-[0.12em] text-azul-primary/70 transition-colors duration-300 group-hover:border-amarillo group-hover:bg-amarillo group-hover:text-azul-primary">
+                        {num}.{i + 1}
                     </span>
-                </button>
-            </h3>
-            <AnimatePresence initial={false}>
-                {open && (
-                    <motion.div
-                        id={panelId}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.45, ease: EASE_OUT }}
-                        className="overflow-hidden"
-                    >
-                        <div className="grid grid-cols-1 gap-x-8 pb-10 md:grid-cols-[5rem_1fr]">
-                            <p className="mb-6 text-azul-primary/70 md:col-start-2 md:hidden">{service.description}</p>
-                            <ul className="grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2 md:col-start-2">
-                                {service.items.map((item) => (
-                                    <li key={item.name} className="border-l border-amarillo pl-4">
-                                        <p className="font-heading font-bold text-azul-primary">{item.name}</p>
-                                        <p className="mt-1 text-sm leading-relaxed text-azul-primary/65">{item.description}</p>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                    <p className="mt-4 font-heading text-xl font-bold text-azul-primary">{item.name}</p>
+                    <p className="mt-2 leading-relaxed text-azul-primary/75">{item.description}</p>
+                </motion.div>
+            </motion.article>
+        </li>
+    );
+}
+
+// Cada servicio completo: a la izquierda (fija al bajar) un número grande en
+// contorno que se rellena de azul con el scroll; a la derecha sus entregables.
+function ServiceBlock({ service }: { service: Servicio }) {
+    const ref = useRef<HTMLLIElement>(null);
+    const { scrollYProgress } = useScroll({ target: ref, offset: ["start 75%", "end 55%"] });
+    const relleno = useTransform(scrollYProgress, (p) => `inset(${(1 - p) * 100}% 0 0 0)`);
+
+    return (
+        <li ref={ref} className="grid grid-cols-1 gap-8 border-t border-azul-primary/10 py-14 lg:grid-cols-12 lg:gap-12 lg:py-20">
+            <div className="lg:col-span-4">
+                <div className="lg:sticky lg:top-32">
+                    <span aria-hidden="true" className="relative block w-fit font-heading text-[clamp(4.5rem,8vw,7rem)] font-bold leading-[0.85] tracking-tight">
+                        <span className="text-transparent [-webkit-text-stroke:1.5px_rgba(2,53,102,0.22)]">{service.id}</span>
+                        <motion.span style={{ clipPath: relleno }} className="absolute inset-0 text-azul-primary">
+                            {service.id}
+                        </motion.span>
+                    </span>
+                    <Reveal>
+                        <h3 className="mt-6 text-3xl font-bold leading-[1.1] text-azul-primary xl:text-4xl">{service.title}</h3>
+                        <span aria-hidden="true" className="mt-5 block h-[2px] w-12 bg-amarillo" />
+                        <p className="mt-5 max-w-sm leading-relaxed text-azul-primary/75">{service.description}</p>
+                    </Reveal>
+                </div>
+            </div>
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8 lg:gap-5">
+                {service.items.map((item, i) => (
+                    <Entregable key={item.name} item={item} num={service.id} i={i} total={service.items.length} />
+                ))}
+            </ul>
         </li>
     );
 }
 
 export default function ServiciosSection() {
-    const [open, setOpen] = useState<string[]>([services[0].id]);
-    const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
-
     return (
-        <section id="servicios" className="bg-[#F4F6F9] section-spacing">
+        <section id="servicios" className="fondo-fijo fondo-dia section-spacing">
             <div className="wrapper">
                 <SectionHeader label="Servicios" title="Transformamos ideas en impacto, estrategia en resultados." />
 
-                <Reveal className="mt-14 lg:mt-20">
-                    <ul className="border-t border-azul-primary/10">
-                        {services.map((s) => (
-                            <ServiceRow key={s.id} service={s} open={open.includes(s.id)} onToggle={() => toggle(s.id)} />
-                        ))}
-                    </ul>
-                </Reveal>
+                <ul className="mt-14 border-b border-azul-primary/10 lg:mt-20">
+                    {services.map((s) => (
+                        <ServiceBlock key={s.id} service={s} />
+                    ))}
+                </ul>
 
                 {/* Casos de éxito de Desarrollo & Posicionamiento Web */}
                 <div id="casos" className="scroll-mt-24 pt-24 lg:pt-32">
-                    <Reveal className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-                        <div>
-                            <p className="font-heading text-xs font-bold uppercase tracking-[0.2em] text-azul-primary/50">Desarrollo & Posicionamiento Web</p>
-                            <h3 className="mt-3 text-3xl font-bold text-azul-primary md:text-4xl">Casos de éxito</h3>
+                    <Reveal className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-12">
+                        <p className="flex items-center gap-3 font-heading text-xs font-bold uppercase tracking-[0.2em] text-azul-primary/70 lg:col-span-4">
+                            <span aria-hidden="true" className="h-px w-8 bg-amarillo" />
+                            Desarrollo & Posicionamiento Web
+                        </p>
+                        <div className="lg:col-span-8">
+                            <h3 className="text-3xl font-bold text-azul-primary md:text-4xl">Casos de éxito</h3>
+                            <p className="mt-4 max-w-xl text-lg text-azul-primary/75">Diseñamos experiencias digitales que posicionan tu marca y convierten visitantes en clientes.</p>
                         </div>
-                        <p className="max-w-md text-azul-primary/65">Diseñamos experiencias digitales que posicionan tu marca y convierten visitantes en clientes.</p>
                     </Reveal>
 
-                    <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-                        {webProjects.map((p, i) => (
-                            <li key={p.title}>
-                                <Reveal delay={(i % 3) * 0.08}>
-                                    <a href={p.url} target="_blank" rel="noopener noreferrer" className="group block">
-                                        <div className="relative aspect-[16/10] overflow-hidden bg-azul-primary/5">
-                                            <Image
-                                                src={`${p.media}.webp`}
-                                                alt={`Sitio web de ${p.title}`}
-                                                fill
-                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 420px"
-                                                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                                            />
-                                        </div>
-                                        <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-azul-primary/50">{p.category}</p>
-                                        <p className="mt-2 flex items-center gap-2 font-heading text-xl font-bold text-azul-primary">
-                                            {p.title}
-                                            <ArrowUpRight size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                                        </p>
-                                        <p className="mt-2 text-sm leading-relaxed text-azul-primary/65">{p.longDesc}</p>
-                                        <span className="sr-only">(abre en una pestaña nueva)</span>
-                                    </a>
-                                </Reveal>
-                            </li>
-                        ))}
-                    </ul>
+                    <CasosAlternos />
                 </div>
             </div>
         </section>

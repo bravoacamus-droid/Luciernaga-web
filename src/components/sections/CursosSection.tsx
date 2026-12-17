@@ -6,7 +6,7 @@ import SectionHeader from "@/components/ui/SectionHeader";
 
 export default function CursosSection() {
     return (
-        <section id="cursos" className="bg-white section-spacing">
+        <section id="cursos" className="fondo-fijo fondo-dia section-spacing">
             <div className="wrapper">
                 <SectionHeader label="Formación" title="Cursos y talleres" />
 
@@ -18,23 +18,26 @@ export default function CursosSection() {
                                     <Image src={course.logo} alt="" width={48} height={48} className="h-auto w-full object-contain" />
                                 </div>
                                 <div className="col-start-2 md:col-start-auto">
-                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-azul-primary/55">{course.type}</p>
+                                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-azul-primary/70">{course.type}</p>
                                     {course.detail !== course.type && <p className="mt-1 font-heading text-lg font-bold text-azul-electric">{course.detail}</p>}
                                 </div>
                                 <div className="col-span-2 md:col-span-1">
                                     <h3 className="text-2xl font-bold text-azul-primary">{course.title}</h3>
-                                    <p className="mt-3 max-w-2xl leading-relaxed text-azul-primary/65">{course.description}</p>
-                                    <p className="mt-3 text-sm text-azul-primary/55">
+                                    <p className="mt-3 max-w-2xl leading-relaxed text-azul-primary/75">{course.description}</p>
+                                    <p className="mt-3 text-sm text-azul-primary/70">
                                         <span className="font-semibold text-azul-primary/75">Dirigido a:</span> {course.target}
                                     </p>
                                 </div>
                                 <a
                                     href="#contacto"
-                                    className="col-span-2 inline-flex items-center gap-2 self-start font-heading text-sm font-bold uppercase tracking-widest text-azul-primary transition-colors hover:text-azul-electric md:col-span-1 md:pt-1"
+                                    data-curso={course.title}
+                                    className="btn-curso col-span-2 self-start justify-self-start md:col-span-1"
                                 >
-                                    Saber más
-                                    <ArrowRight size={16} aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1" />
-                                    <span className="sr-only">sobre {course.title}</span>
+                                    Quiero inscribirme
+                                    <span aria-hidden="true" className="btn-curso-flecha">
+                                        <ArrowRight size={15} />
+                                    </span>
+                                    <span className="sr-only">en {course.title}</span>
                                 </a>
                             </Reveal>
                         </li>

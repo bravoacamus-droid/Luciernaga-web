@@ -47,7 +47,7 @@ export default function Footer() {
                         <Link href="/" aria-label="Luciérnaga, ir al inicio">
                             <Image src="/logo1.png" alt="Luciérnaga" width={200} height={45} className="h-auto w-44" />
                         </Link>
-                        <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/55">
+                        <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/65">
                             Iluminamos el camino de líderes, empresas y organizaciones en la era digital. Comunicación Estratégica, Marketing Digital e Inteligencia Artificial.
                         </p>
                         <ul className="mt-6 space-y-1 text-sm">
@@ -59,7 +59,7 @@ export default function Footer() {
                                 const Icon = socialIcons[s.name];
                                 return (
                                     <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.name}
-                                        className="flex h-10 w-10 items-center justify-center border border-white/15 text-white/70 transition-colors hover:border-amarillo hover:text-amarillo">
+                                        className="flex h-11 w-11 items-center justify-center border border-white/15 text-white/70 transition-colors hover:border-amarillo hover:text-amarillo">
                                         <Icon size={17} aria-hidden="true" />
                                     </a>
                                 );
@@ -74,7 +74,7 @@ export default function Footer() {
                                 <ul className="mt-5 space-y-3">
                                     {col.links.map((l) => (
                                         <li key={l.label}>
-                                            <a href={l.href} className="text-sm text-white/55 transition-colors hover:text-amarillo">{l.label}</a>
+                                            <a href={l.href} className="text-sm text-white/65 transition-colors hover:text-amarillo">{l.label}</a>
                                         </li>
                                     ))}
                                 </ul>
@@ -83,9 +83,9 @@ export default function Footer() {
                     </nav>
                 </div>
 
-                <div className="mt-16 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/40 md:flex-row md:justify-between">
-                    <p className="text-white/40">© {new Date().getFullYear()} Luciérnaga. Todos los derechos reservados.</p>
-                    <p className="text-white/40">@luciernagacomunica</p>
+                <div className="mt-16 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/60 md:flex-row md:justify-between">
+                    <p className="text-white/60">© {new Date().getFullYear()} Luciérnaga. Todos los derechos reservados.</p>
+                    <p className="text-white/60">@luciernagacomunica</p>
                 </div>
             </div>
         </footer>

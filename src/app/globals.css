@@ -23,8 +23,11 @@
   --border-dim: rgba(255, 255, 255, 0.08);
   --border-light: rgba(255, 255, 255, 0.15);
 
-  --container-width: 1440px;
+  /* Ancho de lectura del contenido y margen lateral que crece con la pantalla */
+  --ancho-contenido: 1240px;
+  --margen: clamp(1.25rem, 5.5vw, 5rem);
   --header-height: 80px;
+  --ease-salida: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -90,22 +93,17 @@ a {
   touch-action: manipulation;
 }
 
-/* Foco visible para teclado, en el amarillo de la marca */
-:focus-visible {
-  outline: 2px solid var(--amarillo);
-  outline-offset: 3px;
-}
-
-@supports (padding: max(0px)) {
-  .safe-top {
-    padding-top: env(safe-area-inset-top);
-  }
-
-  .safe-x {
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
+/* Foco visible para teclado, en el amarillo de la marca. En la capa base para
+   que los campos con su propio estilo de foco (outline-none) no lo dupliquen. */
+@layer base {
+  /* Dos tonos (azul + halo amarillo): se ve sobre fondos claros y oscuros */
+  :focus-visible {
+    outline: 2px solid var(--azul-electric);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--amarillo);
   }
 }
+
 
 /* === TIPOGRAFÍA (en la capa base para que las clases de Tailwind la puedan ajustar) === */
 @layer base {
@@ -190,6 +188,135 @@ a {
     background-color: var(--azul-electric);
   }
 
+  /* CTA de cursos: amarillo de marca, flecha en cápsula azul que avanza y un brillo que cruza */
+  .btn-curso {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    overflow: hidden;
+    background-color: var(--amarillo);
+    color: var(--azul-primary);
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding: 0.55rem 0.55rem 0.55rem 1.35rem;
+    box-shadow: 0 10px 24px -14px rgba(2, 53, 102, 0.55);
+    transition: background-color 0.35s, color 0.35s, box-shadow 0.35s, translate 0.35s var(--ease-salida);
+  }
+
+  .btn-curso::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+    translate: -110% 0;
+    transition: translate 0.9s var(--ease-salida);
+  }
+
+  .btn-curso:hover {
+    background-color: var(--azul-primary);
+    color: var(--white);
+    translate: 0 -2px;
+    box-shadow: 0 16px 30px -14px rgba(2, 53, 102, 0.7);
+  }
+
+  .btn-curso:hover::after {
+    translate: 110% 0;
+  }
+
+  .btn-curso-flecha {
+    display: flex;
+    height: 2.1rem;
+    width: 2.1rem;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--azul-primary);
+    color: var(--amarillo);
+    transition: background-color 0.35s, color 0.35s, translate 0.35s var(--ease-salida);
+  }
+
+  .btn-curso:hover .btn-curso-flecha {
+    background-color: var(--amarillo);
+    color: var(--azul-primary);
+    translate: 3px 0;
+  }
+
+  /* Enlace de acción de marca: línea fina con un tramo amarillo que se
+     completa al pasar el cursor y flecha en un cuadrito amarillo */
+  .enlace-marca {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 0.6rem;
+    color: var(--azul-primary);
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .enlace-marca::before,
+  .enlace-marca::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .enlace-marca::before {
+    height: 1px;
+    background: rgba(2, 53, 102, 0.18);
+  }
+
+  .enlace-marca::after {
+    height: 2px;
+    background: var(--amarillo);
+    transform-origin: left center;
+    scale: 0.28 1;
+    transition: scale 0.6s var(--ease-salida);
+  }
+
+  .enlace-marca-flecha {
+    display: flex;
+    height: 1.6rem;
+    width: 1.6rem;
+    align-items: center;
+    justify-content: center;
+    background: var(--amarillo);
+    color: var(--azul-primary);
+    transition: background-color 0.35s, color 0.35s, translate 0.35s var(--ease-salida);
+  }
+
+  .enlace-marca:hover::after,
+  .group:hover .enlace-marca::after {
+    scale: 1 1;
+  }
+
+  .enlace-marca:hover .enlace-marca-flecha,
+  .group:hover .enlace-marca-flecha {
+    background: var(--azul-primary);
+    color: var(--amarillo);
+    translate: 3px 0;
+  }
+
+  /* El botón oscuro lleva la misma flecha amarilla */
+  .btn-dark .enlace-marca-flecha {
+    margin-right: -1rem;
+  }
+
+  .btn-dark:hover .enlace-marca-flecha {
+    background: var(--amarillo);
+    color: var(--azul-primary);
+    translate: 3px 0;
+  }
+
   .btn-outline:hover {
     border-color: var(--amarillo);
     color: var(--amarillo);
@@ -203,27 +330,17 @@ a {
 
   /* === LAYOUT === */
   .wrapper {
-    max-width: var(--container-width);
+    width: 100%;
+    max-width: calc(var(--ancho-contenido) + 2 * var(--margen));
     margin: 0 auto;
-    padding: 0 2rem;
+    padding-inline: var(--margen);
   }
 
   .section-spacing {
-    padding-top: 7.5rem;
-    padding-bottom: 7.5rem;
+    padding-block: clamp(4.5rem, 9vw, 7.5rem);
   }
 
   @media (max-width: 640px) {
-    .wrapper {
-      padding-left: 1.25rem;
-      padding-right: 1.25rem;
-    }
-
-    .section-spacing {
-      padding-top: 4.5rem;
-      padding-bottom: 4.5rem;
-    }
-
     .btn-primary,
     .btn-outline {
       padding: 0.9rem 1.6rem;
@@ -270,8 +387,340 @@ a {
 }
 
 .marquee[data-paused="true"] .marquee-track,
-.marquee:hover .marquee-track {
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
   animation-play-state: paused;
+}
+
+/* === EFECTOS EDITORIALES === */
+
+/* Fondo fijo: la malla queda quieta y las secciones se deslizan encima como una ventana */
+.fondo-fijo {
+  position: relative;
+  isolation: isolate;
+  clip-path: inset(0);
+}
+
+.fondo-fijo::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(var(--velo), var(--velo)), url(/images/fondos/malla.svg) center / cover no-repeat;
+}
+
+.fondo-noche {
+  --velo: rgba(2, 53, 102, 0.88);
+  background-color: var(--azul-primary);
+}
+
+/* Variante más profunda (bg-dark de la marca) para separar dos bloques oscuros seguidos */
+.fondo-abismo {
+  --velo: rgba(1, 11, 20, 0.9);
+  background-color: var(--bg-dark);
+}
+
+.fondo-dia {
+  --velo: rgba(244, 246, 249, 0.9);
+  background-color: #f4f6f9;
+}
+
+/* En táctil (celulares) o con movimiento reducido la malla va dentro de la
+   sección: se ve igual de branded y no recompone una capa fija en cada scroll */
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  .fondo-fijo::before {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+}
+
+/* Logo 3D de "Quiénes somos": sin caja, con halo de marca, flota y se inclina */
+.logo-vivo {
+  position: relative;
+  perspective: 900px;
+}
+
+.logo-halo {
+  position: absolute;
+  inset: 4%;
+  z-index: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at var(--gx, 32%) var(--gy, 36%), rgba(31, 63, 234, 0.4), transparent 55%),
+    radial-gradient(circle at calc(100% - var(--gx, 32%)) calc(100% - var(--gy, 36%)), rgba(255, 237, 0, 0.55), transparent 50%),
+    radial-gradient(circle at 50% 80%, rgba(243, 56, 105, 0.22), transparent 50%);
+  filter: blur(48px);
+}
+
+.logo-flota {
+  position: relative;
+  z-index: 1;
+}
+
+.logo-giro {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.7s var(--ease-salida);
+  mix-blend-mode: multiply;
+  /* Bordes difuminados: no se nota el cuadro del video */
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 52%, transparent 71%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes flotar {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -14px; }
+  }
+
+  @keyframes halo-respira {
+    0%, 100% { opacity: 0.75; scale: 0.94; }
+    50% { opacity: 1; scale: 1.04; }
+  }
+
+  @keyframes logo-entra {
+    from { opacity: 0; scale: 0.86; filter: blur(12px); }
+  }
+
+  .logo-vivo .logo-flota,
+  .logo-vivo .logo-halo {
+    opacity: 0;
+  }
+
+  .logo-vivo.is-visto .logo-flota {
+    opacity: 1;
+    animation: logo-entra 1.2s var(--ease-salida) both, flotar 6s ease-in-out 1.2s infinite;
+  }
+
+  .logo-vivo.is-visto .logo-halo {
+    animation: halo-respira 5s ease-in-out infinite;
+  }
+
+  /* Fuera de pantalla no se anima (ahorra pintado) */
+  .logo-vivo.is-pausado .logo-flota,
+  .logo-vivo.is-pausado .logo-halo {
+    animation-play-state: paused;
+  }
+}
+
+/* Foto en blanco y negro que pasa a color con suavidad. (El grayscale de
+   Tailwind usa variables que no se interpolan y el cambio salta de golpe.) */
+.foto-bn {
+  filter: grayscale(1) contrast(1.02);
+  transition: filter 1.1s var(--ease-salida), scale 1.4s var(--ease-salida);
+}
+
+.group:hover .foto-bn,
+.group:focus-visible .foto-bn {
+  filter: grayscale(0) contrast(1);
+  scale: 1.04;
+}
+
+.logo-bn {
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition: filter 0.8s var(--ease-salida), opacity 0.8s var(--ease-salida);
+}
+
+.logo-bn:hover {
+  filter: grayscale(0);
+  opacity: 1;
+}
+
+/* Método: el riel fijo solo cuando hay alto suficiente y movimiento permitido;
+   si no (celular, laptops bajas, reducir movimiento), la lista completa */
+.metodo-riel {
+  display: none;
+}
+
+@media (min-width: 1024px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .metodo-riel {
+    display: block;
+  }
+
+  .metodo-lista {
+    display: none;
+  }
+}
+
+/* Safari antiguo sin overflow: clip */
+@supports not (overflow: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Enlace con flecha que se separa al pasar el cursor */
+.enlace-flecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: gap 0.35s var(--ease-salida), color 0.25s;
+}
+
+.enlace-flecha:hover {
+  gap: 0.9rem;
+}
+
+/* Texto que se ilumina palabra por palabra con el scroll (--p de 0 a N palabras) */
+.texto-scroll .ts-w {
+  opacity: calc(0.18 + 0.82 * clamp(0, var(--p, 999) - var(--i), 1));
+  transition: opacity 0.15s linear;
+}
+
+@property --lineas {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tecla {
+    from { opacity: 0; }
+  }
+
+  @keyframes tecla-cursor {
+    0%, 100% { opacity: 1; }
+  }
+
+  @keyframes cursor-parpadeo {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  @keyframes titulo-sube {
+    from {
+      clip-path: inset(-0.5em -0.5em 100%);
+      translate: 0 100%;
+    }
+    to {
+      clip-path: inset(-0.5em -0.5em 0);
+      translate: 0 0;
+    }
+  }
+
+  @keyframes trazo {
+    from { scale: 0 1; }
+  }
+
+  @keyframes subir {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+
+  @keyframes lineas {
+    from { --lineas: 0; }
+    to { --lineas: 1; }
+  }
+
+  /* Titular que se escribe letra por letra con un cursor amarillo */
+  .escribe {
+    --pulso: 40ms;
+  }
+
+  .escribe .letra {
+    position: relative;
+  }
+
+  .escribe .letra::after {
+    content: "";
+    position: absolute;
+    inset-block: 0.1em 0.06em;
+    inset-inline-start: 100%;
+    width: max(2px, 0.06em);
+    background: var(--amarillo);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .escribe[data-escribe] .letra {
+    animation: tecla 1ms step-end backwards;
+    animation-delay: calc(var(--i) * var(--pulso));
+  }
+
+  .escribe[data-escribe] .letra::after {
+    animation: tecla-cursor calc(var(--pulso) * 1.5) step-end;
+    animation-delay: calc(var(--i) * var(--pulso));
+  }
+
+  .escribe[data-escribe] .letra-final::after {
+    animation: cursor-parpadeo 0.9s linear 4;
+    animation-delay: calc(var(--i) * var(--pulso));
+  }
+
+  /* Títulos que suben línea por línea, con un trazo fino debajo */
+  .linea-titulo .lt-w,
+  .linea-titulo .lt-i {
+    display: inline-block;
+  }
+
+  .linea-titulo[data-visto] .lt-i {
+    animation: titulo-sube 0.95s var(--ease-salida) both;
+    animation-delay: calc(var(--l, 0) * 110ms);
+  }
+
+  .linea-titulo[data-visto]::after {
+    animation: trazo 0.7s var(--ease-salida) both;
+    animation-delay: calc(var(--lineas-total, 1) * 110ms + 0.25s);
+  }
+
+  .panel-in {
+    animation: subir 0.7s var(--ease-salida) both;
+  }
+
+  @media (scripting: enabled) {
+    .escribe:not([data-escribe]) .letra,
+    .linea-titulo:not([data-visto]) .lt-i {
+      opacity: 0;
+    }
+
+    .linea-titulo:not([data-visto])::after {
+      scale: 0 1;
+    }
+
+    /* Imágenes que se descubren en escalones (columnas o filas) */
+    [data-lineas] {
+      --c1: calc(100% * (1 - clamp(0, var(--lineas) / 0.56, 1)));
+      --c2: calc(100% * (1 - clamp(0, (var(--lineas) - 0.11) / 0.56, 1)));
+      --c3: calc(100% * (1 - clamp(0, (var(--lineas) - 0.22) / 0.56, 1)));
+      --c4: calc(100% * (1 - clamp(0, (var(--lineas) - 0.33) / 0.56, 1)));
+      --c5: calc(100% * (1 - clamp(0, (var(--lineas) - 0.44) / 0.56, 1)));
+      clip-path: polygon(0 var(--c1), 20% var(--c1), 20% var(--c2), 40% var(--c2), 40% var(--c3), 60% var(--c3), 60% var(--c4), 80% var(--c4), 80% var(--c5), 100% var(--c5), 100% 100%, 0 100%);
+    }
+
+    [data-lineas][data-forma="filas"] {
+      --f1: calc(20% * (1 - clamp(0, (var(--lineas) - 0.44) / 0.56, 1)));
+      --f2: calc(20% + 20% * (1 - clamp(0, (var(--lineas) - 0.33) / 0.56, 1)));
+      --f3: calc(40% + 20% * (1 - clamp(0, (var(--lineas) - 0.22) / 0.56, 1)));
+      --f4: calc(60% + 20% * (1 - clamp(0, (var(--lineas) - 0.11) / 0.56, 1)));
+      --f5: calc(80% + 20% * (1 - clamp(0, var(--lineas) / 0.56, 1)));
+      clip-path: polygon(0 var(--f1), 100% var(--f1), 100% 20%, 0 20%, 0 var(--f2), 100% var(--f2), 100% 40%, 0 40%, 0 var(--f3), 100% var(--f3), 100% 60%, 0 60%, 0 var(--f4), 100% var(--f4), 100% 80%, 0 80%, 0 var(--f5), 100% var(--f5), 100% 100%, 0 100%);
+    }
+
+    [data-lineas="espera"] {
+      --lineas: 0;
+    }
+
+    [data-lineas="activa"] {
+      animation: lineas 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+    }
+  }
+}
+
+/* El trazo existe siempre (también sin animación) */
+.linea-titulo::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 2px;
+  margin-top: 0.45em;
+  background: var(--amarillo);
+  transform-origin: left center;
 }
 
 /* Intro: no se muestra si ya se vio o con movimiento reducido */

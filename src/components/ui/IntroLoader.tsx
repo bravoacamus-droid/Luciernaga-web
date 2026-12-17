@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { EASE_OUT } from "./Reveal";
+import { startScroll, stopScroll } from "@/components/providers/LenisProvider";
 
 const SESSION_KEY = "introShown";
 
@@ -44,9 +45,11 @@ export default function IntroLoader() {
 
         document.documentElement.dataset.intro = "pending";
         document.documentElement.style.overflow = "hidden";
+        stopScroll();
         const finish = () => {
             sessionStorage.setItem(SESSION_KEY, "1");
             document.documentElement.style.overflow = "";
+            startScroll();
             setShow(false);
             markDone();
         };
@@ -59,6 +62,7 @@ export default function IntroLoader() {
             window.removeEventListener("pointerdown", finish);
             window.removeEventListener("keydown", finish);
             document.documentElement.style.overflow = "";
+            startScroll();
         };
     }, []);
 
