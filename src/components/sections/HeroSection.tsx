@@ -4,12 +4,24 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { useIntroDone } from "@/components/ui/IntroLoader";
 import { EASE_OUT } from "@/components/ui/Reveal";
+import Estela from "@/components/ui/Estela";
 
 // Titular en tramos para poder resaltar "estrategia" en amarillo
 const TITULAR = [
     { text: "Es momento de liderar con ", className: "" },
     { text: "estrategia", className: "text-amarillo" },
     { text: ".", className: "" },
+];
+
+// Luciérnagas del fondo: posición, deriva (x, y), duración y retraso
+const LUCES = [
+    ["12%", "78%", "40px", "-70px", "11s", "0s"],
+    ["34%", "22%", "-30px", "-50px", "13s", "-4s"],
+    ["52%", "64%", "50px", "-40px", "10s", "-7s"],
+    ["66%", "18%", "-40px", "60px", "14s", "-2s"],
+    ["88%", "72%", "-50px", "-60px", "12s", "-9s"],
+    ["94%", "30%", "30px", "50px", "15s", "-5s"],
+    ["24%", "50%", "60px", "30px", "16s", "-11s"],
 ];
 
 // Cada letra aparece en su turno (--i); las palabras no se cortan entre líneas.
@@ -54,7 +66,14 @@ export default function HeroSection() {
     });
 
     return (
-        <section id="inicio" className="fondo-fijo fondo-noche overflow-hidden">
+        <section id="inicio" className="relative isolate overflow-hidden bg-azul-primary">
+            {/* Fondo propio: la estela del isotipo sale de detrás del retrato, con luz y luciérnagas */}
+            <div aria-hidden="true" className="hero-fondo">
+                <Estela id="estela-hero" dibuja={ready} gira className="hero-estela" />
+                {LUCES.map((l, i) => (
+                    <span key={i} className="lucecita" style={{ left: l[0], top: l[1], "--x": l[2], "--y": l[3], "--d": l[4], "--r": l[5] } as React.CSSProperties} />
+                ))}
+            </div>
             <div className="wrapper grid min-h-[100svh] grid-cols-1 items-center gap-14 pb-16 pt-32 sm:pt-40 lg:grid-cols-12 lg:gap-10 lg:pb-20 lg:pt-44">
                 <div className="lg:col-span-7">
                     <motion.p {...enter(0)} className="flex items-center gap-3 font-heading text-xs font-bold uppercase tracking-[0.22em] text-white/60">
