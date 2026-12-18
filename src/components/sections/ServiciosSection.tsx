@@ -5,7 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { services } from "@/content/home";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
-import CasosAlternos from "./CasosAlternos";
+import CasosApilados from "./CasosApilados";
 
 type Servicio = (typeof services)[number];
 type Entregable = Servicio["items"][number];
@@ -105,7 +105,7 @@ export default function ServiciosSection() {
                         </div>
                     </Reveal>
 
-                    <CasosAlternos />
+                    <CasosApilados />
                 </div>
             </div>
         </section>

@@ -8,6 +8,7 @@ import { projectImages } from "@/content/home";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Descubre from "@/components/ui/Descubre";
+import TunelProyectos from "./TunelProyectos";
 
 function CountUp({ to, prefix = "" }: { to: number; prefix?: string }) {
     const ref = useRef<HTMLSpanElement>(null);
@@ -64,7 +65,8 @@ export default function ProyectosSection() {
                     </div>
                 </Reveal>
 
-                <ul className="mt-14 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+                {/* Con movimiento reducido, las fotos van en rejilla en vez del túnel */}
+                <ul className="tunel-rejilla mt-14 grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
                     {projectImages.map((src, i) => (
                         <li key={src}>
                             <Descubre className="group relative aspect-[4/3] overflow-hidden bg-azul-primary/5">
@@ -92,6 +94,8 @@ export default function ProyectosSection() {
                     ))}
                 </ul>
             </div>
+
+            <TunelProyectos />
         </section>
     );
 }

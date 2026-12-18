@@ -4,6 +4,7 @@ import { team } from "@/content/home";
 import Reveal from "@/components/ui/Reveal";
 import SectionHeader from "@/components/ui/SectionHeader";
 import Descubre from "@/components/ui/Descubre";
+import EquipoLaminas from "./EquipoLaminas";
 
 export default function EquipoSection() {
     return (
@@ -20,7 +21,10 @@ export default function EquipoSection() {
                     }
                 />
 
-                <ul className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:mt-20 xl:grid-cols-3">
+                <EquipoLaminas />
+
+                {/* Pantallas bajas o movimiento reducido: todo el equipo en tarjetas */}
+                <ul className="equipo-lista mt-14 grid-cols-1 gap-5 md:grid-cols-2 lg:mt-20 xl:grid-cols-3">
                     {team.map((member, i) => (
                         <li key={member.name}>
                             <Reveal

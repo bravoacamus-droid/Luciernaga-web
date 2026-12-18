@@ -47,3 +47,6 @@ next-env.d.ts
 
 # Entregables (PDFs para revisión, solo local)
 /entregables/
+
+# Recursos de Moxen (demos de referencia; su licencia no permite redistribuir el código fuente)
+/moxen-*/

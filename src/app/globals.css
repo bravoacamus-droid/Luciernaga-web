@@ -543,6 +543,431 @@ a {
   .metodo-lista {
     display: none;
   }
+
+  /* la escena de la mirilla ocupa la sección entera, sin márgenes */
+  .metodo-seccion {
+    padding-block: 0;
+  }
+}
+
+/* === MIRILLA DEL MÉTODO (efecto "Mirilla" de Moxen, movido por el scroll) ===
+   Dos capas a pantalla completa: detrás, las fases; delante, la página con la
+   palabra SENTIDO, que tiene la O hueca (una máscara de SVG). Entrar es ampliar
+   la página desde el centro de la O hasta que su hueco cubre la pantalla.
+   MetodoSection.tsx escribe --e (el avance, 0 fuera → 1 dentro) y el centro
+   y radio del hueco (--mi-ox, --mi-oy, --mi-r). */
+.mi-escena {
+  --e: 0;
+}
+
+.mi-frente {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.mi-telon {
+  fill: var(--azul-primary);
+}
+
+.mi-palabra {
+  fill: var(--white);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* lo de delante se aparta al empezar a entrar */
+.mi-rotulo {
+  opacity: clamp(0, calc(1 - var(--e) * 14), 1);
+  translate: 0 calc(var(--e) * -60px);
+}
+
+.mi-pista {
+  transform-origin: 50% 0;
+  animation: mi-pista 2s var(--ease-salida) infinite;
+}
+
+@keyframes mi-pista {
+  0% { scale: 1 0; }
+  60%, 100% { scale: 1 1; }
+}
+
+/* la luz de la luciérnaga: lo que se ve por la O antes de entrar */
+.mi-luz {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: clamp(0, calc(1 - (var(--e) - 0.2) * 1.7), 1);
+  background: radial-gradient(
+    circle at var(--mi-ox, 50%) var(--mi-oy, 50%),
+    #fff7a8 0,
+    var(--amarillo) calc(var(--mi-r, 60px) * 0.7),
+    rgba(255, 237, 0, 0.35) calc(var(--mi-r, 60px) * 2.4),
+    transparent calc(var(--mi-r, 60px) * 7)
+  );
+}
+
+/* detrás, las fases se acercan mientras se entra (profundidad) y aparecen al final */
+.mi-paisaje {
+  position: relative;
+  transform-origin: var(--mi-ox, 50%) var(--mi-oy, 50%);
+  scale: calc(1.14 - var(--e) * 0.14);
+  opacity: clamp(0, calc((var(--e) - 0.55) * 2.6), 1);
+}
+
+/* === CASOS APILADOS (efecto "Apilado" de Moxen sobre el scroll de la página) ===
+   Cada <li> es sticky a un tope un poco más abajo que el anterior, así de las
+   tarjetas cubiertas asoma el borde. CasosApilados.tsx escribe por tarjeta
+   --a (su llegada), --c (cuánto la cubre la siguiente) y --d (lo oscura que está),
+   y la encoge y la gira. Solo se apila (data-pila="on") si las tarjetas caben. */
+.pila {
+  --pila-top: calc(var(--header-height) + 1.25rem);
+  --pila-paso: 12px; /* cuánto asoma cada tarjeta ya cubierta */
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+@media (min-width: 1024px) {
+  .pila {
+    --pila-paso: 26px;
+  }
+}
+
+/* el hueco entre tarjetas es el tramo de scroll en que cada una se ve sola */
+.pila[data-pila="on"] {
+  gap: 8vh;
+}
+
+/* el remate: un tramo de scroll con la pila ya completa */
+.pila[data-pila="on"]::after {
+  content: "";
+  flex: none;
+  height: 22vh;
+}
+
+/* cada una se pega un poco más abajo que la anterior: de las cubiertas asoma
+   el borde de arriba, en abanico, como una baraja */
+.pila[data-pila="on"] > li {
+  position: sticky;
+  top: calc(var(--pila-top) + var(--i, 0) * var(--pila-paso));
+}
+
+.pila[data-pila="on"] .pila-carta {
+  height: calc(100dvh - var(--pila-top) - (var(--n, 6) - 1) * var(--pila-paso) - 24px);
+  grid-template-rows: minmax(9rem, 1fr) auto;
+  box-shadow: 0 -28px 60px -28px rgba(2, 53, 102, 0.55), 0 30px 70px -45px rgba(2, 53, 102, 0.5);
+}
+
+.pila[data-pila="on"] .pila-img {
+  aspect-ratio: auto;
+  align-self: stretch;
+  height: 100%;
+}
+
+.pila-carta {
+  --a: 1;
+  --c: 0;
+  --d: 0;
+  position: relative;
+  overflow: hidden;
+  transform-origin: 50% 0;
+}
+
+.pila[data-pila="on"] .pila-carta {
+  will-change: transform;
+}
+
+/* el velo azul de las tarjetas de encima */
+.pila-carta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: var(--azul-primary);
+  opacity: var(--d);
+}
+
+/* un destello de luz que cruza la tarjeta mientras la cubren */
+.pila-carta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: calc(var(--c) * (1 - var(--c)) * 1.6);
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 50%, transparent 62%);
+  transform: translateX(calc((var(--c) - 0.5) * 70%));
+}
+
+/* el texto entra escalonado, atado a la llegada de la tarjeta */
+.pila-texto > * {
+  --r: clamp(0, calc((var(--a) - 0.22 - var(--dl, 0)) * 4.5), 1);
+  opacity: var(--r);
+  translate: 0 calc((1 - var(--r)) * 30px);
+}
+
+.pila-texto > :nth-child(2) { --dl: 0.06; }
+.pila-texto > :nth-child(4) { --dl: 0.13; }
+.pila-texto > :nth-child(5) { --dl: 0.2; }
+
+/* la línea amarilla se dibuja con la llegada */
+.pila-texto > .pila-linea {
+  opacity: 1;
+  translate: none;
+  transform-origin: left center;
+  scale: clamp(0, calc((var(--a) - 0.5) * 3), 1) 1;
+}
+
+/* la imagen se asienta al llegar y se aleja un poco al ser cubierta */
+.pila-foto {
+  scale: calc(1.1 - var(--a) * 0.1 + var(--c) * 0.04);
+}
+
+@media (min-width: 1024px) {
+  .pila[data-pila="on"] .pila-carta {
+    max-height: 660px;
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pila-carta::before {
+    display: none;
+  }
+
+  .pila-texto > *,
+  .pila-foto {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+
+/* === TÚNEL DE PROYECTOS (efecto "Túnel" de Moxen sobre el scroll de la página) ===
+   El tramo es alto y la escena queda fija dentro: la escena es la cámara (la
+   perspectiva) y el mundo, todo lo que hay delante. TunelProyectos.tsx reparte
+   las fotos en profundidad y avanza la cámara con el scroll. */
+.tunel-tramo {
+  height: 380svh;
+  margin-top: 3.5rem;
+}
+
+/* una sala de cine: fondo noche de la marca y luz al fondo del pasillo */
+.tunel-escena {
+  --tunel-perspectiva: 900px;
+  --tunel-paso: 330; /* la distancia entre una foto y la siguiente */
+  --tunel-ancho: clamp(250px, 29vw, 440px);
+  --tunel-centro: 40%; /* la altura del punto de fuga: algo sobre el medio, por el navbar */
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  perspective: var(--tunel-perspectiva);
+  perspective-origin: 50% var(--tunel-centro);
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, rgba(1, 11, 20, 0.75) 100%),
+    linear-gradient(rgba(2, 53, 102, 0.9), rgba(2, 53, 102, 0.9)),
+    url(/images/fondos/malla.svg) center / cover no-repeat,
+    var(--azul-primary);
+}
+
+/* la luz al fondo del pasillo, de donde salen las fotos */
+.tunel-luz {
+  position: absolute;
+  left: 50%;
+  top: var(--tunel-centro);
+  width: min(70vw, 760px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.16), rgba(31, 63, 234, 0.12) 35%, transparent 68%);
+}
+
+
+.tunel-mundo {
+  position: absolute;
+  left: 50%;
+  top: var(--tunel-centro);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.tunel-foto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--tunel-ancho);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #06284a;
+  will-change: transform, opacity;
+  box-shadow: 0 40px 70px -30px rgba(1, 11, 20, 0.9);
+}
+
+/* un degradado bajo el número, para que se lea también sobre fotos claras */
+.tunel-foto::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: linear-gradient(transparent, rgba(2, 53, 102, 0.6));
+  pointer-events: none;
+}
+
+/* la foto más cercana recupera el color */
+.tunel-foto.is-actual .foto-bn {
+  filter: grayscale(0) contrast(1);
+}
+
+.tunel-rotulo {
+  position: absolute;
+  z-index: 3;
+  inset: auto 0 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* el medidor: una raya que marca cuánto se ha avanzado por la vuelta */
+.tunel-medidor {
+  position: relative;
+  width: 9rem;
+  height: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.tunel-medidor i {
+  position: absolute;
+  inset: 0;
+  background: var(--amarillo);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+.tunel-rejilla {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .tunel-tramo {
+    height: 300svh;
+  }
+
+  .tunel-escena {
+    --tunel-perspectiva: 600px;
+    --tunel-ancho: 210px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tunel-tramo {
+    display: none;
+  }
+
+  .tunel-rejilla {
+    display: grid;
+  }
+}
+
+/* === EQUIPO EN LÁMINAS (efecto "Láminas" de Moxen, movido por el scroll) ===
+   El bloque fijo solo se usa si hay alto suficiente y sin movimiento reducido;
+   si no, queda la lista de tarjetas. */
+.equipo-pase {
+  display: none;
+}
+
+.equipo-lista {
+  display: grid;
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 620px) {
+  .equipo-pase {
+    display: block;
+  }
+
+  .equipo-lista {
+    display: none;
+  }
+}
+
+/* Una capa es una foto entera, cortada en láminas verticales. Cada lámina
+   recorta su franja y dentro lleva la foto completa, corrida hacia la
+   izquierda lo que haga falta: juntas, la foto se ve entera. */
+.lm-marco {
+  position: absolute;
+  inset: 0;
+  overflow: hidden; /* sin fondo: las fotos son recortes y van sobre el azul de la sección */
+}
+
+.lm-capa {
+  position: absolute;
+  inset: 0;
+}
+
+.lm-lamina {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  will-change: transform;
+}
+
+.lm-imagen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: top center / cover no-repeat;
+  will-change: transform;
+}
+
+/* La ficha activa: el nombre entra letra a letra, cada una por su ranura, y
+   el resto sube con un fundido. Las demás se apagan rápido. */
+.equipo-ficha {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.equipo-ficha.is-on {
+  opacity: 1;
+  transition: opacity 0.2s 0.3s;
+}
+
+.equipo-ranura {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding: 0.06em 0.02em 0.14em;
+  margin: -0.06em -0.02em -0.14em;
+}
+
+.equipo-letra {
+  display: inline-block;
+  translate: 0 115%;
+  transition: translate 0.35s cubic-bezier(0.7, 0, 0.84, 0);
+}
+
+.is-on .equipo-letra {
+  translate: 0 0;
+  transition: translate 0.9s var(--ease-salida) calc(0.3s + var(--k, 0) * 32ms);
+}
+
+.equipo-resto {
+  opacity: 0;
+  translate: 0 0.8rem;
+  transition: opacity 0.3s, translate 0.3s;
+}
+
+.is-on .equipo-resto {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.7s 0.55s, translate 0.9s var(--ease-salida) 0.55s;
 }
 
 /* Safari antiguo sin overflow: clip */
