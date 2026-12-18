@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Fragment, type CSSProperties } from "react";
-import { Cabeza, Confianza, Llamada } from "@/components/Bloques";
+import { Cabeza, Llamada } from "@/components/Bloques";
+import CintaLogos from "@/components/CintaLogos";
 import Flecha from "@/components/Flecha";
 import Luciernagas from "@/components/Luciernagas";
 import MetodoPrevio from "@/components/MetodoPrevio";
@@ -58,6 +59,9 @@ export default function Inicio() {
           </div>
         </div>
       </section>
+
+      {/* Franja de confianza: clientes en carrusel, justo bajo el hero. */}
+      <CintaLogos />
 
       {/* 2 · El reto y la respuesta: la pregunta del visitante y los tres frentes. */}
       <section className="seccion tono-marfil" aria-labelledby="reto-titulo">
@@ -138,10 +142,6 @@ export default function Inicio() {
         </div>
       </section>
 
-      {/* 6 · Confianza. */}
-      <section className="seccion tono-arena" aria-labelledby="confianza-titulo">
-        <Confianza rotulo="Clientes" />
-      </section>
 
       <Llamada />
     </>

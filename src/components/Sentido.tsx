@@ -6,7 +6,8 @@ import { fases } from "@/data/sitio";
 
 /**
  * Método SENTIDO: la sigla queda fija y cada letra se enciende cuando su fase
- * cruza el centro de la pantalla.
+ * cruza el centro de la pantalla. En escritorio, junto a la sigla se ve la
+ * imagen de la fase activa y los textos pasan a la derecha.
  */
 export default function Sentido({ fotos = true }: { fotos?: boolean }) {
   const [activa, setActiva] = useState(0);
@@ -35,12 +36,23 @@ export default function Sentido({ fotos = true }: { fotos?: boolean }) {
             </span>
           ))}
         </p>
+        {/* Escritorio: la imagen de la fase activa, fija junto a la sigla. */}
+        {fotos && (
+          <div className="sentido-visor">
+            {fases.map((f, i) => (
+              <Image key={f.letra} className="cubre" src={`/images/metodo/${f.img}horizontal.webp`} alt="" fill sizes="40vw" data-activa={i === activa} />
+            ))}
+            <span className="sentido-visor-rotulo">{String(activa + 1).padStart(2, "0")} / 07 · {fases[activa].titulo}</span>
+          </div>
+        )}
       </div>
       <ol className="pasos">
         {fases.map((f, i) => (
           <li
             key={f.letra}
             className="paso"
+            data-activa={i === activa}
+            data-letra={f.letra}
             id={`fase-${f.letra}`}
             data-indice={i}
             ref={(el) => {
